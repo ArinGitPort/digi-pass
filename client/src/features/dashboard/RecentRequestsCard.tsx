@@ -1,27 +1,23 @@
-import { Card, Typography } from 'antd'
+import { Card } from 'antd'
 import { Link } from 'react-router-dom'
 import { PassRequestsTable } from '../../components/common/PassRequestsTable'
 import type { PassRequest } from '../../types/pass'
-import { dataCardClasses } from '../../styles/uiClasses'
-
-const { Text, Title } = Typography
+import { cardTitleClasses, dataCardClasses, recordMetadataClasses } from '../../styles/uiClasses'
 
 export function RecentRequestsCard({ requests }: { requests: PassRequest[] }) {
   return (
     <Card
-      className={dataCardClasses}
+      className={`${dataCardClasses} h-full`}
       title={
         <div>
-          <Title level={4} className="!mb-[3px] !text-[13px] !font-bold !text-[#2d4552]">
-            Recent requests
-          </Title>
-          <Text type="secondary" className="!text-[10px] !font-normal !text-[#8a989f]">
+          <h2 className={cardTitleClasses}>Recent requests</h2>
+          <p className={`${recordMetadataClasses} mt-1 font-normal`}>
             A quick look at your latest activity
-          </Text>
+          </p>
         </div>
       }
       extra={
-        <Link className="text-[11px] font-semibold text-[#247a8a]" to="/requests">
+        <Link className="text-record-meta font-semibold text-teal-800" to="/requests">
           View all
         </Link>
       }

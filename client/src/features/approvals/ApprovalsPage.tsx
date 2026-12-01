@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { App as AntApp, Button, Empty, Flex, Form, Input, Modal, Tag, Typography } from 'antd'
+import { App as AntApp, Empty, Flex, Form, Input, Tag, Typography } from 'antd'
+import { ConfirmModal } from '../../components/common/ConfirmModal'
 import { PageHeading } from '../../components/common/PageHeading'
 import { SearchFilterBar } from '../../components/common/SearchFilterBar'
 import { useDemoData } from '../../app/demo-data-context'
@@ -12,12 +13,14 @@ const { TextArea } = Input
 const approvalStatuses: ApprovalDisposition[] = ['For approval', 'Approved', 'Rejected']
 const statusOptions = approvalStatuses.map((status) => ({ label: status, value: status }))
 
+type ReviewAction = { kind: 'approve' | 'reject'; ticket: ApprovalTicket }
+
 export function ApprovalsPage() {
   const { message } = AntApp.useApp()
   const { approvalTickets, approveTicket, rejectTicket } = useDemoData()
-  const [ticketToApprove, setTicketToApprove] = useState<ApprovalTicket | null>(null)
-  const [ticketToReject, setTicketToReject] = useState<ApprovalTicket | null>(null)
-  const [rejectionReason, setRejectionReason] = useState('')
+  const [reviewAction, setReviewAction] = useState<ReviewAction | null>(null)
+  const [rejectionForm] = Form.useForm<{ reason: string }>()
+  const isRejecting = reviewAction?.kind === 'reject'
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState<ApprovalDisposition>()
   const searchTerm = query.trim().toLowerCase()
@@ -41,31 +44,22 @@ export function ApprovalsPage() {
   ).length
 
   const confirmApproval = () => {
-    if (!ticketToApprove) return
-    approveTicket(ticketToApprove.id)
+    if (reviewAction?.kind !== 'approve') return
+    const { ticket } = reviewAction
+    approveTicket(ticket.id)
     message.success(
-      ticketToApprove.stage === 'Department Head'
+      ticket.stage === 'Department Head'
         ? 'Demo ticket advanced to HR review.'
         : 'Demo ticket marked approved.',
     )
-    setTicketToApprove(null)
+    setReviewAction(null)
   }
 
-  const confirmRejection = () => {
-    const reason = rejectionReason.trim()
-    if (!ticketToReject || !reason) {
-      message.error('Enter a rejection reason to continue.')
-      return
-    }
-    rejectTicket(ticketToReject.id, reason)
+  const confirmRejection = ({ reason }: { reason: string }) => {
+    if (reviewAction?.kind !== 'reject') return
+    rejectTicket(reviewAction.ticket.id, reason.trim())
     message.success('Demo ticket marked rejected.')
-    setTicketToReject(null)
-    setRejectionReason('')
-  }
-
-  const startRejection = (ticket: ApprovalTicket) => {
-    setRejectionReason('')
-    setTicketToReject(ticket)
+    setReviewAction(null)
   }
 
   return (
@@ -99,8 +93,8 @@ export function ApprovalsPage() {
               <ApprovalTicketCard
                 key={ticket.id}
                 ticket={ticket}
-                onApprove={setTicketToApprove}
-                onReject={startRejection}
+                onApprove={(ticket) => setReviewAction({ kind: 'approve', ticket })}
+                onReject={(ticket) => setReviewAction({ kind: 'reject', ticket })}
               />
             ))}
           </div>
@@ -117,54 +111,52 @@ export function ApprovalsPage() {
         )}
       </section>
 
-      <Modal
-        title="Confirm approval"
-        open={Boolean(ticketToApprove)}
-        onCancel={() => setTicketToApprove(null)}
-        footer={[
-          <Button key="cancel" onClick={() => setTicketToApprove(null)}>
-            Cancel
-          </Button>,
-          <Button key="confirm" type="primary" onClick={confirmApproval}>
-            Confirm approval
-          </Button>,
-        ]}
+      <ConfirmModal
+        title={isRejecting ? 'Confirm rejection' : 'Confirm approval'}
+        open={reviewAction !== null}
+        confirmText={isRejecting ? 'Reject request' : 'Confirm approval'}
+        danger={isRejecting}
+        onCancel={() => setReviewAction(null)}
+        onConfirm={isRejecting ? () => rejectionForm.submit() : confirmApproval}
       >
-        <p>
-          {ticketToApprove?.stage === 'Department Head'
-            ? 'This demo action advances the ticket to HR review.'
-            : 'This demo action marks the ticket approved.'}
-        </p>
-        <Text type="secondary">No real approval or audit record will be created.</Text>
-      </Modal>
-
-      <Modal
-        title="Reject request"
-        open={Boolean(ticketToReject)}
-        onCancel={() => setTicketToReject(null)}
-        footer={[
-          <Button key="cancel" onClick={() => setTicketToReject(null)}>
-            Cancel
-          </Button>,
-          <Button key="reject" danger type="primary" onClick={confirmRejection}>
-            Reject request
-          </Button>,
-        ]}
-      >
-        <Form layout="vertical">
-          <Form.Item label="Rejection reason" required>
-            <TextArea
-              value={rejectionReason}
-              onChange={(event) => setRejectionReason(event.target.value)}
-              placeholder="Explain why this demo request is being rejected"
-              rows={4}
-              maxLength={500}
-              showCount
-            />
-          </Form.Item>
-        </Form>
-        <Text type="secondary">This reason is kept only in local preview state.</Text>
-      </Modal>
+        {reviewAction && (
+          <div className="space-y-3">
+            <p className="rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-sm text-teal-950">
+              <strong>{reviewAction.ticket.id}</strong> · {reviewAction.ticket.requester.name}
+            </p>
+            {isRejecting ? (
+              <Form
+                form={rejectionForm}
+                layout="vertical"
+                clearOnDestroy
+                onFinish={confirmRejection}
+              >
+                <Form.Item
+                  name="reason"
+                  label="Rejection reason"
+                  rules={[
+                    { required: true, whitespace: true, message: 'Enter a rejection reason.' },
+                  ]}
+                >
+                  <TextArea
+                    placeholder="Explain why this request is being rejected"
+                    rows={4}
+                    maxLength={500}
+                    showCount
+                  />
+                </Form.Item>
+              </Form>
+            ) : (
+              <p>
+                {reviewAction.ticket.stage === 'Department Head'
+                  ? 'This request will move to HR for final review.'
+                  : 'This request will be marked approved.'}
+              </p>
+            )}
+            <Text type="secondary">This action only updates the demo preview.</Text>
+          </div>
+        )}
+      </ConfirmModal>
     </div>
   )
 }

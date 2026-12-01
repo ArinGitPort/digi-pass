@@ -1,15 +1,18 @@
 import { useState } from 'react'
-import { App as AntApp, Button, Card, Typography } from 'antd'
-import { PlusOutlined } from '@ant-design/icons'
+import { App as AntApp, Card } from 'antd'
+import { AddActionButton } from '../../components/common/AddActionButton'
 import { PageHeading } from '../../components/common/PageHeading'
+import { ListPagination } from '../../components/common/ListPagination'
 import { PassRequestsTable } from '../../components/common/PassRequestsTable'
 import { SearchFilterBar } from '../../components/common/SearchFilterBar'
+import { TableResultCount } from '../../components/common/TableResultCount'
 import { useDemoData } from '../../app/demo-data-context'
+import { useListPagination } from '../../hooks/useListPagination'
 import { NewRequestModal } from './NewRequestModal'
-import type { PassRequestDraft, PassStatus } from '../../types/pass'
-import { dataCardClasses, pageContainerClasses } from '../../styles/uiClasses'
+import { RequestDetailsModal } from './RequestDetailsModal'
+import type { PassRequest, PassRequestDraft, PassStatus } from '../../types/pass'
+import { cardTitleClasses, dataCardClasses, pageContainerClasses } from '../../styles/uiClasses'
 
-const { Text } = Typography
 const requestStatuses: PassStatus[] = [
   'Pending Department Head',
   'Pending HR',
@@ -22,6 +25,7 @@ export function RequestsPage() {
   const { message } = AntApp.useApp()
   const { identity, requests, addRequest } = useDemoData()
   const [requestModalOpen, setRequestModalOpen] = useState(false)
+  const [selectedRequest, setSelectedRequest] = useState<PassRequest | null>(null)
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState<PassStatus>()
   const searchTerm = query.trim().toLowerCase()
@@ -37,6 +41,7 @@ export function RequestsPage() {
         request.purpose,
       ].some((field) => field.toLowerCase().includes(searchTerm)),
   )
+  const { pageItems, pagination, resetPage } = useListPagination(visibleRequests)
 
   const handleSubmit = (draft: PassRequestDraft) => {
     addRequest(draft)
@@ -50,45 +55,48 @@ export function RequestsPage() {
         eyebrow="REQUEST WORKSPACE"
         title="My requests"
         description="Review the requests attributed to the Engineering demo account."
-        action={
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => setRequestModalOpen(true)}>
-            New request
-          </Button>
-        }
+        action={<AddActionButton label="New request" onClick={() => setRequestModalOpen(true)} />}
       />
 
       <div className="max-w-[730px]">
         <SearchFilterBar<PassStatus>
           searchLabel="Search requests"
           query={query}
-          onQueryChange={setQuery}
+          onQueryChange={(value) => {
+            setQuery(value)
+            resetPage()
+          }}
           filterLabel="Request status"
           filterPlaceholder="All statuses"
           filterOptions={statusOptions}
           filterValue={status}
-          onFilterChange={setStatus}
+          onFilterChange={(value) => {
+            setStatus(value)
+            resetPage()
+          }}
         />
       </div>
 
       <Card
         className={`${dataCardClasses} mt-[18px]`}
-        title={
-          <div>
-            <Text strong className="!text-[13px] !font-bold !text-[#2d4552]">
-              Request history
-            </Text>
-            <br />
-            <Text type="secondary" className="!text-[10px] !font-normal !text-[#8a989f]">
-              {visibleRequests.length} of {requests.length} requests
-            </Text>
-          </div>
+        title={<h2 className={cardTitleClasses}>Request history</h2>}
+        extra={
+          <TableResultCount
+            matching={visibleRequests.length}
+            total={requests.length}
+            label="requests"
+          />
         }
       >
         <PassRequestsTable
-          requests={visibleRequests}
+          requests={pageItems}
+          onViewDetails={setSelectedRequest}
           emptyText={searchTerm || status ? 'No requests match your search or filter.' : undefined}
         />
+        <ListPagination {...pagination} />
       </Card>
+
+      <RequestDetailsModal request={selectedRequest} onClose={() => setSelectedRequest(null)} />
 
       <NewRequestModal
         open={requestModalOpen}

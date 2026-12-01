@@ -1,11 +1,10 @@
-import { Space, Table, Typography } from 'antd'
+import { Table } from 'antd'
 import type { TableColumnsType } from 'antd'
 import { CarOutlined, FileTextOutlined } from '@ant-design/icons'
 import { PassStatusTag } from './PassStatusTag'
+import { ViewDetailsButton } from './ViewDetailsButton'
 import type { PassRequest } from '../../types/pass'
-import { passTableClasses } from '../../styles/uiClasses'
-
-const { Text } = Typography
+import { passTableClasses, recordMetadataClasses, tableIconClasses } from '../../styles/uiClasses'
 
 const columns: TableColumnsType<PassRequest> = [
   {
@@ -13,9 +12,7 @@ const columns: TableColumnsType<PassRequest> = [
     dataIndex: 'id',
     key: 'id',
     render: (id: string) => (
-      <Text strong className="text-[10px] font-semibold text-[#315363]">
-        {id}
-      </Text>
+      <span className="text-record-meta font-semibold text-teal-900">{id}</span>
     ),
   },
   {
@@ -23,15 +20,20 @@ const columns: TableColumnsType<PassRequest> = [
     dataIndex: 'type',
     key: 'type',
     render: (type: PassRequest['type']) => (
-      <Space size={9}>
-        <span className="grid size-[26px] place-items-center rounded-[7px] bg-[#eff5f6] text-[12px] text-[#52828a]">
+      <span className="inline-flex items-center gap-[9px]">
+        <span className={tableIconClasses}>
           {type === 'Vehicle Pass' ? <CarOutlined /> : <FileTextOutlined />}
         </span>
-        <Text>{type}</Text>
-      </Space>
+        <span className="font-medium text-slate-900">{type}</span>
+      </span>
     ),
   },
-  { title: 'SUBMITTED', dataIndex: 'submitted', key: 'submitted' },
+  {
+    title: 'SUBMITTED',
+    dataIndex: 'submitted',
+    key: 'submitted',
+    render: (submitted: string) => <span className={recordMetadataClasses}>{submitted}</span>,
+  },
   {
     title: 'STATUS',
     dataIndex: 'status',
@@ -43,19 +45,40 @@ const columns: TableColumnsType<PassRequest> = [
 export function PassRequestsTable({
   requests,
   emptyText,
+  onViewDetails,
 }: {
   requests: PassRequest[]
   emptyText?: string
+  onViewDetails?: (request: PassRequest) => void
 }) {
+  const tableColumns: TableColumnsType<PassRequest> = onViewDetails
+    ? [
+        ...columns,
+        {
+          title: 'ACTION',
+          key: 'actions',
+          width: 80,
+          align: 'center',
+          fixed: 'right',
+          render: (_, request) => (
+            <ViewDetailsButton
+              label={`View details for request ${request.id}`}
+              onClick={() => onViewDetails(request)}
+            />
+          ),
+        },
+      ]
+    : columns
+
   return (
     <Table<PassRequest>
       className={passTableClasses}
-      columns={columns}
+      columns={tableColumns}
       dataSource={requests}
       rowKey="id"
       pagination={false}
       locale={emptyText ? { emptyText } : undefined}
-      scroll={{ x: 580 }}
+      scroll={{ x: onViewDetails ? 660 : 580 }}
       size="middle"
     />
   )

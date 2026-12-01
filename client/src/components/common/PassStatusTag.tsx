@@ -1,4 +1,5 @@
 import { Tag } from 'antd'
+import { statusTagClasses } from '../../styles/uiClasses'
 import type { PassStatus } from '../../types/pass'
 
 const statusColors: Record<PassStatus, string> = {
@@ -10,10 +11,7 @@ const statusColors: Record<PassStatus, string> = {
 
 export function PassStatusTag({ status }: { status: PassStatus }) {
   return (
-    <Tag
-      color={statusColors[status]}
-      className="m-0 rounded-[5px] border-0 px-[7px] py-[2px] text-[9px] font-semibold"
-    >
+    <Tag color={statusColors[status]} className={statusTagClasses}>
       {status}
     </Tag>
   )

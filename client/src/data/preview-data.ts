@@ -35,6 +35,13 @@ export const sampleRequests: PassRequest[] = [
     type: 'Vehicle Pass',
     submitted: 'Nov 28, 2026',
     status: 'Pending HR',
+    approvalHistory: {
+      'Department Head': {
+        outcome: 'Approved',
+        reviewer: 'Lena Santos',
+        decidedAt: '2026-11-28T10:15:00+08:00',
+      },
+    },
     requester: sampleRequesterB,
     exitAt: '2026-12-05T09:00:00+08:00',
     destination: 'Main office',
@@ -47,6 +54,18 @@ export const sampleRequests: PassRequest[] = [
     type: 'Return Pass',
     submitted: 'Nov 26, 2026',
     status: 'Approved',
+    approvalHistory: {
+      'Department Head': {
+        outcome: 'Approved',
+        reviewer: 'Lena Santos',
+        decidedAt: '2026-11-26T11:20:00+08:00',
+      },
+      HR: {
+        outcome: 'Approved',
+        reviewer: 'Adrian Lim',
+        decidedAt: '2026-11-27T09:40:00+08:00',
+      },
+    },
     requester: sampleRequesterA,
     exitAt: '2026-12-06T08:00:00+08:00',
     returnAt: '2026-12-06T16:30:00+08:00',

@@ -4,4 +4,12 @@
 @theme {
   --font-sans: 'Inter Variable', 'Segoe UI', Arial, sans-serif;
   --color-app-bg: #f4f7f9;
+  --text-card-title: 0.875rem;
+  --text-card-title--line-height: 1.25rem;
+  --text-record: 0.8125rem;
+  --text-record--line-height: 1.25rem;
+  --text-record-meta: 0.75rem;
+  --text-record-meta--line-height: 1rem;
+  --text-caption: 0.6875rem;
+  --text-caption--line-height: 1rem;
 }

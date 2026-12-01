@@ -97,13 +97,7 @@ export function NewRequestModal({ open, identity, onCancel, onSubmit }: NewReque
       width="min(800px, calc(100vw - 24px))"
       centered
       destroyOnHidden
-      classNames={{
-        container: 'flex max-h-[calc(100dvh-24px)] flex-col overflow-hidden p-0',
-        header: 'm-0 shrink-0 border-b border-slate-200 px-4 py-3 pe-12 sm:px-6 sm:py-4 sm:pe-12',
-        title: 'text-lg font-semibold text-slate-900',
-        body: 'min-h-0 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6',
-        footer: 'm-0 shrink-0 border-t border-slate-200 bg-slate-50 px-4 py-3 sm:px-6',
-      }}
+      classNames={{ title: 'text-lg font-semibold' }}
     >
       <Text className="mb-4 block text-sm text-slate-600">
         Choose a pass type, then complete the required fields.
@@ -242,7 +236,7 @@ export function NewRequestModal({ open, identity, onCancel, onSubmit }: NewReque
                   className="mt-0.5 font-medium"
                   color="primary"
                   variant="dashed"
-                  icon={<PlusOutlined />}
+                  icon={<PlusOutlined aria-hidden />}
                   onClick={() => add({ quantity: 1 })}
                 >
                   Add item

@@ -140,18 +140,25 @@ export function AppLayout() {
           size="min(280px, 85vw)"
           open={!desktop && mobileOpen}
           onClose={closeMobileNavigation}
-          classNames={{ body: 'bg-[#102d3b] p-0' }}
+          classNames={{
+            section: 'bg-[#102d3b]',
+            header: 'border-b-white/15',
+            title: 'text-white',
+            close:
+              'text-teal-100 hover:bg-white/15 hover:text-white focus-visible:outline-teal-200',
+            body: 'p-0',
+          }}
           destroyOnHidden
         >
           <SidebarNavigation activeKey={activeKey} onNavigate={closeMobileNavigation} />
         </Drawer>
 
         <Layout className="min-w-0">
-          <Header className="flex h-[68px] items-center justify-between border-b border-[#e9eef0] bg-white px-[34px] leading-normal max-[991px]:px-[22px] max-[600px]:h-[60px] max-[600px]:px-[13px]">
+          <Header className="flex h-[68px] items-center justify-between border-b border-[#e9eef0] bg-white px-[34px] leading-normal max-[992px]:sticky max-[992px]:top-0 max-[992px]:z-20 max-[992px]:border-white/15 max-[992px]:bg-[#102d3b] max-[992px]:px-[22px] max-[600px]:h-[60px] max-[600px]:px-[13px]">
             <Flex align="center" gap={12} className="min-w-0">
               <Button
                 type="text"
-                className="!size-[34px] !text-[#617582]"
+                className="!size-[34px] text-[#617582] max-[992px]:border-white/25 max-[992px]:bg-white/10 max-[992px]:text-teal-50 max-[992px]:hover:bg-white/20 max-[992px]:hover:text-white max-[992px]:focus-visible:outline-teal-200"
                 aria-label={
                   desktop
                     ? collapsed
@@ -177,36 +184,40 @@ export function AppLayout() {
                   else setMobileOpen(true)
                 }}
               />
-              <div className="flex items-center gap-2.5 text-[12px] capitalize text-[#8997a0]">
+              <div className="flex items-center gap-2.5 text-[12px] capitalize text-[#8997a0] max-[992px]:text-teal-100">
                 <span className="hidden sm:inline">Workspace</span>
-                <span className="hidden text-[#c1cbd0] sm:inline">/</span>
-                <strong className="font-semibold text-[#304957]">{pageName}</strong>
+                <span className="hidden text-[#c1cbd0] max-[992px]:text-teal-200 sm:inline">/</span>
+                <strong className="font-semibold text-[#304957] max-[992px]:text-white">
+                  {pageName}
+                </strong>
               </div>
             </Flex>
             <Flex align="center" gap={16} className="min-w-0 max-[600px]:!gap-[9px]">
               <Badge dot offset={[-3, 3]} color="#d28a36">
                 <Button
                   type="text"
-                  className="!text-[17px] !text-[#657985]"
+                  className="text-[17px] text-[#657985] max-[992px]:text-teal-50 max-[992px]:hover:bg-white/15 max-[992px]:hover:text-white max-[992px]:focus-visible:outline-teal-200"
                   icon={<BellOutlined />}
                   aria-label="Notifications"
                 />
               </Badge>
-              <div className="h-7 w-px bg-[#e8edef] max-[600px]:hidden" />
+              <div className="h-7 w-px bg-[#e8edef] max-[992px]:bg-white/20 max-[600px]:hidden" />
               <Dropdown menu={{ items: accountMenuItems }} trigger={['click']}>
                 <button
-                  className="flex cursor-pointer items-center gap-[9px] border-0 bg-transparent p-0 text-left text-[#283e4a]"
+                  className="flex cursor-pointer items-center gap-[9px] border-0 bg-transparent p-0 text-left text-[#283e4a] max-[992px]:text-white"
                   type="button"
                   aria-label="My account"
                 >
-                  <Avatar className="!bg-[#dcefeb] !text-[11px] !font-bold !text-[#286c66]">
+                  <Avatar className="bg-[#dcefeb] text-[11px] font-bold text-[#286c66] max-[992px]:bg-[#1c4858] max-[992px]:text-teal-50">
                     ME
                   </Avatar>
                   <span className="flex flex-col gap-[3px] max-[600px]:hidden">
                     <strong className="text-[11px] font-semibold">My account</strong>
-                    <small className="text-[10px] text-[#85949c]">Employee</small>
+                    <small className="text-[10px] text-[#85949c] max-[992px]:text-teal-100">
+                      Employee
+                    </small>
                   </span>
-                  <DownOutlined className="ms-[3px] text-[10px] text-[#8999a2] max-[600px]:hidden" />
+                  <DownOutlined className="ms-[3px] text-[10px] text-[#8999a2] max-[992px]:text-teal-100 max-[600px]:hidden" />
                 </button>
               </Dropdown>
             </Flex>

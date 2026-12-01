@@ -12,13 +12,7 @@ type PageHeadingProps = {
 
 export function PageHeading({ eyebrow, title, description, action }: PageHeadingProps) {
   return (
-    <Flex
-      align="flex-end"
-      justify="space-between"
-      gap={16}
-      wrap
-      className="mb-[19px] [&_.ant-btn-primary]:h-[39px] [&_.ant-btn-primary]:rounded-[7px] [&_.ant-btn-primary]:px-4 [&_.ant-btn-primary]:text-[12px] [&_.ant-btn-primary]:font-semibold [&_.ant-btn-primary]:shadow-[0_3px_7px_rgb(23_107_135_/_14%)]"
-    >
+    <Flex align="flex-end" justify="space-between" gap={16} wrap className="mb-[19px]">
       <div>
         {eyebrow && (
           <Text className="text-[10px] font-bold tracking-[1.25px] text-[#79909c]">{eyebrow}</Text>

@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import { App as AntApp, Button, Col, Row } from 'antd'
+import { App as AntApp, Col, Row } from 'antd'
 import {
   CarOutlined,
   CheckCircleOutlined,
   ClockCircleOutlined,
   FileTextOutlined,
-  PlusOutlined,
 } from '@ant-design/icons'
 import { useDemoData } from '../../app/demo-data-context'
+import { AddActionButton } from '../../components/common/AddActionButton'
 import { MetricCard } from '../../components/common/MetricCard'
 import { PageHeading } from '../../components/common/PageHeading'
 import type { PassRequestDraft } from '../../types/pass'
@@ -38,16 +38,7 @@ export function DashboardPage() {
         eyebrow="WORKSPACE OVERVIEW"
         title="Dashboard"
         description="A clear view of your pass requests and approvals."
-        action={
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            size="large"
-            onClick={() => setRequestModalOpen(true)}
-          >
-            New request
-          </Button>
-        }
+        action={<AddActionButton label="New request" onClick={() => setRequestModalOpen(true)} />}
       />
 
       <div className="mb-[15px] flex min-h-[35px] items-center gap-2 rounded-[7px] border border-[#e3ebed] bg-[#f9fbfb] px-3 text-[10px] text-[#768992] max-[600px]:items-start max-[600px]:py-[9px] max-[600px]:leading-[1.5]">
