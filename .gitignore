@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Build output and generated caches
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Local environment configuration; keep safe templates
+.env
+.env.*
+!.env.example
+
+# Logs and local-only files
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+*.local
+*.tmp
+
+# Test artifacts
+playwright-report/
+test-results/
+
+# Editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

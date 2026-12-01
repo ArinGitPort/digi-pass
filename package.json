@@ -1,0 +1,21 @@
+{
+  "name": "gpms-workspace",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "client"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=@gpms/client",
+    "build": "npm run build --workspace=@gpms/client",
+    "lint": "npm run lint --workspace=@gpms/client",
+    "format": "prettier --write \"client/**/*.{ts,tsx,js,json,css,html}\" \"*.{json,md}\"",
+    "format:check": "prettier --check \"client/**/*.{ts,tsx,js,json,css,html}\" \"*.{json,md}\""
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
