@@ -6,7 +6,9 @@ import { SearchFilterBar } from '../../components/common/SearchFilterBar'
 import { useDemoData } from '../../app/demo-data-context'
 import type { ApprovalDisposition, ApprovalTicket } from '../../types/pass'
 import { ApprovalTicketCard } from './ApprovalTicketCard'
-import { pageContainerClasses } from '../../styles/uiClasses'
+import { ApprovalReviewDetails } from './ApprovalReviewDetails'
+import { RequestDetailsModal } from '../requests/RequestDetailsModal'
+import { pageContainerClasses, passTicketGridClasses } from '../../styles/uiClasses'
 
 const { Text } = Typography
 const { TextArea } = Input
@@ -17,8 +19,11 @@ type ReviewAction = { kind: 'approve' | 'reject'; ticket: ApprovalTicket }
 
 export function ApprovalsPage() {
   const { message } = AntApp.useApp()
-  const { approvalTickets, approveTicket, rejectTicket } = useDemoData()
+  const { requests, approvalTickets, approveTicket, rejectTicket } = useDemoData()
   const [reviewAction, setReviewAction] = useState<ReviewAction | null>(null)
+  const [detailsId, setDetailsId] = useState<string | null>(null)
+  const reviewRequest = requests.find((request) => request.id === reviewAction?.ticket.id)
+  const detailsRequest = requests.find((request) => request.id === detailsId) ?? null
   const [rejectionForm] = Form.useForm<{ reason: string }>()
   const isRejecting = reviewAction?.kind === 'reject'
   const [query, setQuery] = useState('')
@@ -46,7 +51,7 @@ export function ApprovalsPage() {
   const confirmApproval = () => {
     if (reviewAction?.kind !== 'approve') return
     const { ticket } = reviewAction
-    approveTicket(ticket.id)
+    approveTicket(ticket.id, ticket.stage)
     message.success(
       ticket.stage === 'Department Head'
         ? 'Demo ticket advanced to HR review.'
@@ -57,7 +62,7 @@ export function ApprovalsPage() {
 
   const confirmRejection = ({ reason }: { reason: string }) => {
     if (reviewAction?.kind !== 'reject') return
-    rejectTicket(reviewAction.ticket.id, reason.trim())
+    rejectTicket(reviewAction.ticket.id, reviewAction.ticket.stage, reason)
     message.success('Demo ticket marked rejected.')
     setReviewAction(null)
   }
@@ -71,30 +76,33 @@ export function ApprovalsPage() {
         action={<Tag color="purple">Approver preview</Tag>}
       />
 
-      <section className="mt-5 max-w-[357px] md:max-w-[730px]" aria-label="Approval queue">
-        <SearchFilterBar<ApprovalDisposition>
-          searchLabel="Search approval tickets"
-          query={query}
-          onQueryChange={setQuery}
-          filterLabel="Approval status"
-          filterPlaceholder="All statuses"
-          filterOptions={statusOptions}
-          filterValue={status}
-          onFilterChange={setStatus}
-        />
+      <section className="mt-5" aria-label="Approval queue">
+        <div className="max-w-[730px]">
+          <SearchFilterBar<ApprovalDisposition>
+            searchLabel="Search approval tickets"
+            query={query}
+            onQueryChange={setQuery}
+            filterLabel="Approval status"
+            filterPlaceholder="All statuses"
+            filterOptions={statusOptions}
+            filterValue={status}
+            onFilterChange={setStatus}
+          />
+        </div>
         <Flex className="mt-5 mb-3" align="center" justify="space-between" gap={8} wrap>
           <Text strong>Approval queue</Text>
           <Text type="secondary">{pendingCount} awaiting review</Text>
         </Flex>
 
         {visibleTickets.length > 0 ? (
-          <div className="grid items-start gap-4 md:grid-cols-2">
+          <div className={passTicketGridClasses}>
             {visibleTickets.map((ticket) => (
               <ApprovalTicketCard
                 key={ticket.id}
                 ticket={ticket}
                 onApprove={(ticket) => setReviewAction({ kind: 'approve', ticket })}
                 onReject={(ticket) => setReviewAction({ kind: 'reject', ticket })}
+                onViewDetails={(ticket) => setDetailsId(ticket.id)}
               />
             ))}
           </div>
@@ -116,14 +124,13 @@ export function ApprovalsPage() {
         open={reviewAction !== null}
         confirmText={isRejecting ? 'Reject request' : 'Confirm approval'}
         danger={isRejecting}
+        width="min(640px, calc(100vw - 24px))"
         onCancel={() => setReviewAction(null)}
         onConfirm={isRejecting ? () => rejectionForm.submit() : confirmApproval}
       >
-        {reviewAction && (
+        {reviewAction && reviewRequest && (
           <div className="space-y-3">
-            <p className="rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-sm text-teal-950">
-              <strong>{reviewAction.ticket.id}</strong> · {reviewAction.ticket.requester.name}
-            </p>
+            <ApprovalReviewDetails request={reviewRequest} stage={reviewAction.ticket.stage} />
             {isRejecting ? (
               <Form
                 form={rejectionForm}
@@ -153,10 +160,10 @@ export function ApprovalsPage() {
                   : 'This request will be marked approved.'}
               </p>
             )}
-            <Text type="secondary">This action only updates the demo preview.</Text>
           </div>
         )}
       </ConfirmModal>
+      <RequestDetailsModal request={detailsRequest} onClose={() => setDetailsId(null)} />
     </div>
   )
 }

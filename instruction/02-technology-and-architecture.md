@@ -15,18 +15,17 @@
 
 ### Backend
 
-- Node.js
-- Express.js
-- TypeScript
-- Zod
+- ASP.NET Core Web API
+- C#
+- Built-in dependency injection, configuration, and model validation
 - REST API architecture
 
 ### Database
 
 - Microsoft SQL Server
-- mssql package
+- Microsoft.Data.SqlClient
 - Parameterized T-SQL queries
-- Centralized connection pooling
+- SQL client connection pooling
 - Version-controlled SQL migration scripts
 - Stored procedures and views when required
 
@@ -34,16 +33,19 @@
 
 - Git
 - npm
+- .NET SDK and NuGet
 - ESLint
 - Prettier
 - EditorConfig
 - Vitest
-- Supertest
+- ASP.NET Core integration testing tools
 - Playwright
 
 ### Dependency Management
 
-Use a supported Node.js LTS release.
+Use Node.js and npm for frontend development and tooling.
+
+Use an organization-approved, supported .NET SDK and ASP.NET Core runtime for the backend. Confirm the version before pinning the SDK.
 
 Use stable and mutually compatible dependency versions.
 
@@ -119,26 +121,19 @@ gate-pass-management/
 │   └── vite.config.ts
 │
 ├── server/
-│   ├── src/
-│   │   ├── config/
-│   │   ├── constants/
-│   │   ├── controllers/
-│   │   ├── errors/
-│   │   ├── integrations/
-│   │   │   └── visitor-pass/
-│   │   ├── middleware/
-│   │   ├── repositories/
-│   │   ├── routes/
-│   │   ├── services/
-│   │   ├── validators/
-│   │   ├── types/
-│   │   ├── utils/
-│   │   ├── app.ts
-│   │   └── server.ts
-│   ├── tests/
-│   ├── .env.example
-│   ├── package.json
-│   └── tsconfig.json
+│   ├── DigiPass.Api/
+│   │   ├── Controllers/
+│   │   ├── Contracts/
+│   │   ├── Integrations/
+│   │   │   └── VisitorPass/
+│   │   ├── Middleware/
+│   │   ├── Repositories/
+│   │   ├── Services/
+│   │   ├── Options/
+│   │   ├── Program.cs
+│   │   ├── appsettings.json
+│   │   └── DigiPass.Api.csproj
+│   └── tests/
 │
 ├── database/
 │   ├── migrations/
@@ -170,17 +165,15 @@ This structure represents the intended architecture. Create feature-specific fil
 
 Do not generate unnecessary empty files, placeholder implementations, or unused abstractions solely to reproduce the directory tree.
 
-Use npm workspaces where appropriate to manage the frontend and backend from the root repository.
+Use npm workspaces for frontend packages. Manage backend projects and dependencies with the .NET CLI and NuGet.
 
 ## 6. Backend Architecture Standards
 
-Follow the backend request lifecycle:
-
-Route → Middleware → Controller → Service → Repository → Database
+Use ASP.NET Core routing and middleware for HTTP concerns. Controllers dispatch validated requests to application services, which use repositories for database operations.
 
 For external or internal system integrations:
 
-Route → Middleware → Controller → Service → Integration Adapter → Existing System
+Controllers call application services, which delegate external calls to integration adapters.
 
 ### Routes
 
@@ -188,9 +181,8 @@ Routes must:
 
 - Define API endpoints.
 - Associate endpoints with controllers.
-- Apply authentication middleware.
-- Apply authorization middleware.
-- Apply request validation middleware.
+- Apply authorization policies where required.
+- Bind and validate request DTOs before invoking business logic.
 
 Routes must not contain business logic or SQL queries.
 
@@ -218,7 +210,7 @@ Services must:
 - Validate permitted status transitions.
 - Handle application-level decisions.
 
-Services must remain independent of Express request and response objects.
+Services must remain independent of ASP.NET Core HTTP objects such as `HttpContext` and `IActionResult`.
 
 ### Repositories
 
@@ -239,7 +231,6 @@ Middleware must handle cross-cutting concerns, including:
 
 - Authentication
 - Authorization
-- Request validation
 - Request identification
 - Request logging
 - Rate limiting
@@ -259,7 +250,7 @@ Integration adapters must:
 
 ### Validators
 
-Validators must define and enforce schemas for:
+Use ASP.NET Core model binding and validation for request DTOs, and validate configuration and external responses at their respective boundaries:
 
 - Request bodies
 - Query parameters

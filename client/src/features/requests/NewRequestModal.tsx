@@ -12,7 +12,8 @@ import {
 } from 'antd'
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons'
 import type { Dayjs } from 'dayjs'
-import { DemoIdentityPanel } from '../../components/common/DemoIdentityPanel'
+import { PassIdentityPanel } from '../../components/common/PassIdentityPanel'
+import { passTypes } from '../../types/pass'
 import type {
   DemoIdentity,
   PassItem,
@@ -22,6 +23,8 @@ import type {
 } from '../../types/pass'
 
 const { Text } = Typography
+const passTypeOptions = passTypes.map((type) => ({ label: type, value: type }))
+const defaultPassType: PassType = 'Gate Pass (Returnable)'
 
 type RequestFormValues = {
   type: PassType
@@ -46,11 +49,11 @@ type NewRequestModalProps = {
 export function NewRequestModal({ open, identity, onCancel, onSubmit }: NewRequestModalProps) {
   const [form] = Form.useForm<RequestFormValues>()
   const formId = useId()
-  const selectedType = Form.useWatch('type', form) ?? 'Gate Pass'
+  const selectedType = Form.useWatch('type', form) ?? defaultPassType
 
   const handleFinish = (values: RequestFormValues) => {
     const vehicle: VehicleDetails | undefined =
-      selectedType === 'Vehicle Pass'
+      values.type === 'Vehicle Pass'
         ? {
             make: values.vehicleMake?.trim() ?? '',
             model: values.vehicleModel?.trim() ?? '',
@@ -62,7 +65,7 @@ export function NewRequestModal({ open, identity, onCancel, onSubmit }: NewReque
       type: values.type,
       requester: identity,
       exitAt: values.exitAt.toISOString(),
-      ...(values.type === 'Return Pass' && values.returnAt
+      ...(values.type === 'Gate Pass (Returnable)' && values.returnAt
         ? { returnAt: values.returnAt.toISOString() }
         : {}),
       destination: values.destination.trim(),
@@ -107,22 +110,21 @@ export function NewRequestModal({ open, identity, onCancel, onSubmit }: NewReque
         form={form}
         layout="vertical"
         className="[&_.ant-form-item-label>label]:font-medium [&_.ant-form-item-label>label]:text-slate-700"
-        initialValues={{ type: 'Gate Pass', items: [] }}
+        initialValues={{ type: defaultPassType, items: [] }}
         clearOnDestroy
         scrollToFirstError={{ focus: true }}
         onFinish={handleFinish}
       >
-        <DemoIdentityPanel identity={identity} />
+        <div className="mb-5">
+          <PassIdentityPanel
+            identity={identity}
+            note="Identity verification is unavailable in this preview."
+          />
+        </div>
 
         <div className="grid sm:grid-cols-2 sm:gap-x-4">
           <Form.Item label="Pass type" name="type" rules={[{ required: true }]}>
-            <Select
-              options={[
-                { label: 'Gate Pass', value: 'Gate Pass' },
-                { label: 'Vehicle Pass', value: 'Vehicle Pass' },
-                { label: 'Return Pass', value: 'Return Pass' },
-              ]}
-            />
+            <Select options={passTypeOptions} />
           </Form.Item>
           <Form.Item
             label="Planned exit date and time"
@@ -133,10 +135,11 @@ export function NewRequestModal({ open, identity, onCancel, onSubmit }: NewReque
           </Form.Item>
         </div>
 
-        {selectedType === 'Return Pass' && (
+        {selectedType === 'Gate Pass (Returnable)' && (
           <Form.Item
             label="Expected return date and time"
             name="returnAt"
+            preserve={false}
             dependencies={['exitAt']}
             rules={[
               { required: true, message: 'Select the expected return date and time.' },

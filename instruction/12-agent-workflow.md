@@ -46,7 +46,7 @@ If architectural changes are necessary, explain the reason and obtain approval b
 2. Check for unintended changes.
 3. Run linting.
 4. Run formatting checks.
-5. Run TypeScript type checking.
+5. Run TypeScript type checking for frontend changes and the .NET build for C# changes.
 6. Run applicable automated tests.
 7. Verify the production build.
 8. Update relevant documentation.

@@ -25,18 +25,18 @@ The exact integration functionality must be confirmed with the MIS department.
 Maintain a dedicated integration layer under:
 
 ```text
-server/src/integrations/
+server/DigiPass.Api/Integrations/
 ```
 
 The proposed Visitor Pass System integration structure is:
 
 ```text
-integrations/
-└── visitor-pass/
-    ├── visitor-pass.client.ts
-    ├── visitor-pass.mapper.ts
-    ├── visitor-pass.types.ts
-    └── visitor-pass.config.ts
+Integrations/
+└── VisitorPass/
+    ├── VisitorPassClient.cs
+    ├── VisitorPassMapper.cs
+    ├── VisitorPassRecord.cs
+    └── VisitorPassOptions.cs
 ```
 
 Create additional integration-specific files only when required.
@@ -102,11 +102,10 @@ Maintain integration settings through centralized configuration and environment 
 Potential configuration variables include:
 
 ```text
-VISITOR_PASS_INTEGRATION_ENABLED
-VISITOR_PASS_API_URL
-VISITOR_PASS_API_TIMEOUT_MS
-VISITOR_PASS_DB_SERVER
-VISITOR_PASS_DB_DATABASE
+VisitorPass__Enabled
+VisitorPass__ApiUrl
+VisitorPass__ApiTimeoutMs
+ConnectionStrings__VisitorPass
 ```
 
 These variables are illustrative and must be adapted to the approved integration method.

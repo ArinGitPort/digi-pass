@@ -41,13 +41,13 @@ Treat this application as a professional internal enterprise system intended for
 ### Confirmed Requirements
 
 - Digitization of paper-based pass requests.
-- Support for gate passes and vehicle passes.
+- Support for returnable gate passes, non-returnable gate passes, and vehicle passes.
 - Replacement of physical approval signatures with authenticated digital approvals.
 - Department Head approval before HR approval.
 - Department-specific approval routing.
 - React frontend.
 - Ant Design as the primary UI component library.
-- Node.js backend.
+- ASP.NET Core Web API backend in C#.
 - Microsoft SQL Server database.
 
 ### Anticipated Requirements
@@ -63,6 +63,8 @@ Treat this application as a professional internal enterprise system intended for
 - Compatibility with existing internal authentication services.
 
 ### Requirements Pending Confirmation
+
+- Organization-approved .NET SDK and deployment runtime version.
 
 - Existing pass forms and required fields.
 - Visitor Pass System integration method.

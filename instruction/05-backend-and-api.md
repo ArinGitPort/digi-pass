@@ -10,27 +10,25 @@ Repositories must handle database access.
 
 Integration adapters must handle communication with other systems.
 
-Validate incoming data using Zod.
+Use ASP.NET Core Web API controllers with `[ApiController]`. Validate incoming data using typed request DTOs, model binding, and validation attributes or validators where needed.
 
 Use centralized application error classes.
 
-Use centralized error-handling middleware.
+Use the ASP.NET Core exception handling pipeline to map exceptions to the documented API error format.
 
-Use an asynchronous error-handling approach compatible with the selected Express version.
+Use asynchronous I/O and propagate cancellation to database and integration calls.
 
 Do not duplicate unnecessary try-catch blocks across controllers.
 
 Use appropriate HTTP status codes.
 
-Separate Express application configuration from HTTP server startup logic to improve testability.
+Use `Program.cs` to configure dependency injection, routing, and the HTTP pipeline. Keep this composition separate from application business logic.
 
-Validate required environment variables during application startup.
+Bind configuration to typed options and validate required settings at startup.
 
 Implement graceful shutdown for the HTTP server, database connections, and applicable integration resources.
 
-Use structured logging for production application events.
-
-Do not use console.log as the primary production logging mechanism.
+Use structured logging through `ILogger<T>` for production application events.
 
 Include request identifiers where appropriate to support troubleshooting.
 
@@ -51,14 +49,14 @@ Example endpoints:
 ```text
 GET    /api/v1/pass-requests
 POST   /api/v1/pass-requests
-GET    /api/v1/pass-requests/:id
-PATCH  /api/v1/pass-requests/:id
-POST   /api/v1/pass-requests/:id/submit
-POST   /api/v1/pass-requests/:id/approve
-POST   /api/v1/pass-requests/:id/reject
+GET    /api/v1/pass-requests/{id}
+PATCH  /api/v1/pass-requests/{id}
+POST   /api/v1/pass-requests/{id}/submit
+POST   /api/v1/pass-requests/{id}/approve
+POST   /api/v1/pass-requests/{id}/reject
 
 GET    /api/v1/visitor-passes
-GET    /api/v1/visitor-passes/:id
+GET    /api/v1/visitor-passes/{id}
 
 GET    /api/v1/departments
 GET    /api/v1/users
@@ -111,7 +109,7 @@ Example paginated response:
 }
 ```
 
-Use a consistent validation error structure.
+Map ASP.NET Core model validation failures to the documented API error structure consistently.
 
 Provide machine-readable error codes where appropriate.
 

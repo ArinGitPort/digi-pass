@@ -6,6 +6,7 @@ type ConfirmModalProps = {
   open: boolean
   confirmText: string
   danger?: boolean
+  width?: string | number
   onConfirm: () => void
   onCancel: () => void
   children: ReactNode
@@ -16,6 +17,7 @@ export function ConfirmModal({
   open,
   confirmText,
   danger,
+  width = 'min(480px, calc(100vw - 24px))',
   onConfirm,
   onCancel,
   children,
@@ -28,7 +30,7 @@ export function ConfirmModal({
       onOk={onConfirm}
       okText={confirmText}
       okButtonProps={{ danger }}
-      width="min(480px, calc(100vw - 24px))"
+      width={width}
       centered
       destroyOnHidden
     >

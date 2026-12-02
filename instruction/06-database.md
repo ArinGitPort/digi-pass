@@ -4,21 +4,17 @@
 
 Use Microsoft SQL Server as the application's relational database.
 
-Use the mssql package for application connectivity unless the organization specifies another approved approach.
+Use `Microsoft.Data.SqlClient` for application connectivity unless the organization specifies another approved approach.
 
 ### Database Connections
 
-Maintain a centralized and reusable database connection pool.
-
-Do not create and close a database connection for every HTTP request.
+Centralize connection string configuration and use SqlClient's built-in connection pooling. Open connections as needed and dispose them promptly to return them to the pool. Keep the same connection and transaction for related operations that must commit together.
 
 Configure appropriate connection and request timeouts.
 
 Handle database connection failures gracefully.
 
-Close connection pools during application shutdown.
-
-Use separate connection pools when approved integrations require access to separate databases.
+Use separate connection strings when approved integrations require access to separate databases.
 
 Do not reuse privileged database credentials for unrelated systems.
 
@@ -42,11 +38,11 @@ Format SQL queries consistently.
 
 Example:
 
-```typescript
-const result = await pool
-  .request()
-  .input('DepartmentId', sql.Int, departmentId)
-  .query(`
+```csharp
+await using var connection = new SqlConnection(connectionString);
+await connection.OpenAsync(cancellationToken);
+await using var command = connection.CreateCommand();
+command.CommandText = """
     SELECT
       Id,
       RequestNumber,
@@ -54,7 +50,9 @@ const result = await pool
       CreatedAt
     FROM dbo.PassRequests
     WHERE DepartmentId = @DepartmentId;
-  `);
+    """;
+command.Parameters.Add("@DepartmentId", SqlDbType.Int).Value = departmentId;
+await using var reader = await command.ExecuteReaderAsync(cancellationToken);
 ```
 
 ### Data Types

@@ -27,6 +27,8 @@ The proposed application modules include:
 - Request details.
 - Request status tracking.
 
+The request form offers Gate Pass (Returnable), Gate Pass (Non-returnable), and Vehicle Pass. A returnable gate pass requires an expected return date and time after the planned exit. A non-returnable gate pass has no expected return field.
+
 ### Approval Management
 
 - Department-level approval.
@@ -52,6 +54,8 @@ The proposed application modules include:
 - Application configuration where appropriate.
 
 ### Verification
+
+After Department Head and HR approval, the Pass verification preview shows the original item list and quantities. Guards can mark each item as found or not found. Show a red Not found badge next to a missing item and require a verification remark before saving. Keep the item name and quantity fully readable. Item checks are separate from the pass approval decision and do not change the submitted list.
 
 - Approved pass lookup.
 - Pass validity verification.
@@ -89,6 +93,7 @@ The following proposed authorization and integrity rules must be enforced:
 - Approval actions must be performed by authenticated and authorized users.
 - Approval records must identify the actual authenticated approver.
 - Each approval action must record the approval stage, decision, timestamp, and applicable remarks.
+- For non-repudiation, derive the approver identity from the authenticated server session and record the approver's stable ID, display name, department, stage, decision, and server-generated timestamp in the protected audit record. The preview uses fictional identities and in-memory decision history.
 - Rejected requests must not continue to the next approval stage.
 - Rejection reasons must be recorded.
 - Submitted or approved requests must not be silently modified.

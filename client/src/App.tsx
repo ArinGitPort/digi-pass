@@ -4,6 +4,7 @@ import { PreviewPage } from './components/common/PreviewPage'
 import { DashboardPage } from './features/dashboard/DashboardPage'
 import { RequestsPage } from './features/requests/RequestsPage'
 import { ApprovalsPage } from './features/approvals/ApprovalsPage'
+import { PassVerificationPage } from './features/pass-verification/PassVerificationPage'
 import { VisitorPassesPage } from './features/visitor-passes/VisitorPassesPage'
 
 function App() {
@@ -13,6 +14,8 @@ function App() {
         <Route index element={<DashboardPage />} />
         <Route path="requests/*" element={<RequestsPage />} />
         <Route path="approvals" element={<ApprovalsPage />} />
+        <Route path="pass-verification" element={<PassVerificationPage />} />
+        <Route path="guard-checks" element={<Navigate to="/pass-verification" replace />} />
         <Route path="visitor-passes" element={<VisitorPassesPage />} />
         <Route path="reports" element={<PreviewPage title="Reports" />} />
         <Route path="settings" element={<PreviewPage title="Settings" />} />

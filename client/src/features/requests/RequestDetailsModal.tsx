@@ -1,38 +1,10 @@
-import { AuditOutlined, FileTextOutlined } from '@ant-design/icons'
-import { Button, Modal, Tag, Timeline } from 'antd'
+import { FileTextOutlined } from '@ant-design/icons'
+import { Button, Modal } from 'antd'
+import { ApprovalHistory } from '../../components/common/ApprovalHistory'
+import { PassIdentityPanel } from '../../components/common/PassIdentityPanel'
 import { PassStatusTag } from '../../components/common/PassStatusTag'
-import type { ApprovalStage, PassRequest } from '../../types/pass'
-
-const approvalStages: { key: ApprovalStage; label: string }[] = [
-  { key: 'Department Head', label: 'Department Head' },
-  { key: 'HR', label: 'Human Resources (HR)' },
-]
-
-const decisionTimeFormatter = new Intl.DateTimeFormat('en-SG', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-  timeZone: 'Asia/Singapore',
-})
-
-function getStageStatus(request: PassRequest, stage: ApprovalStage) {
-  const decision = request.approvalHistory?.[stage]
-  if (decision) {
-    return { label: decision.outcome, color: decision.outcome === 'Approved' ? 'green' : 'red' }
-  }
-  if (stage === 'HR' && request.approvalHistory?.['Department Head']?.outcome === 'Rejected') {
-    return { label: 'Skipped', color: 'default' }
-  }
-  if (request.status === 'Approved' || request.status === 'Rejected') {
-    return { label: 'Decision details unavailable', color: 'default' }
-  }
-  if (stage === 'Department Head' && request.status === 'Pending HR') {
-    return { label: 'Approved', color: 'green' }
-  }
-  if (stage === 'HR' && request.status === 'Pending Department Head') {
-    return { label: 'Waiting for Department Head', color: 'default' }
-  }
-  return { label: 'Pending review', color: 'gold' }
-}
+import { RequestItemList } from '../../components/common/RequestItemList'
+import type { PassRequest } from '../../types/pass'
 
 export function RequestDetailsModal({
   request,
@@ -66,67 +38,19 @@ export function RequestDetailsModal({
               <PassStatusTag status={request.status} />
             </div>
           </div>
-          <dl className="grid gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2">
-            <div>
-              <dt className="text-xs font-medium text-slate-600">Requested by</dt>
-              <dd className="mt-1 text-sm font-semibold">{request.requester.name}</dd>
-            </div>
+          <PassIdentityPanel identity={request.requester} />
+          <dl className="grid gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
             <div>
               <dt className="text-xs font-medium text-slate-600">Submitted</dt>
               <dd className="mt-1 text-sm font-semibold">{request.submitted}</dd>
             </div>
-            <div className="sm:col-span-2">
+            <div>
               <dt className="text-xs font-medium text-slate-600">Purpose</dt>
               <dd className="mt-1 text-sm font-semibold wrap-anywhere">{request.purpose}</dd>
             </div>
           </dl>
-          <section className="rounded-lg border border-slate-200 p-4">
-            <h3 className="mb-4 flex items-center gap-2 text-xs font-semibold tracking-wide text-teal-800 uppercase">
-              <AuditOutlined aria-hidden /> Approval history
-            </h3>
-            <Timeline
-              items={approvalStages.map(({ key, label }) => {
-                const decision = request.approvalHistory?.[key]
-                const stageStatus = getStageStatus(request, key)
-                return {
-                  key,
-                  color: stageStatus.color === 'default' ? 'gray' : stageStatus.color,
-                  content: (
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h4 className="text-sm font-semibold text-slate-900">{label}</h4>
-                        <Tag color={stageStatus.color} className="m-0">
-                          {stageStatus.label}
-                        </Tag>
-                      </div>
-                      {decision ? (
-                        <>
-                          <p className="text-sm text-slate-700">
-                            {decision.outcome} by <strong>{decision.reviewer}</strong>
-                          </p>
-                          <time
-                            className="block text-xs text-slate-600"
-                            dateTime={decision.decidedAt}
-                          >
-                            {decisionTimeFormatter.format(new Date(decision.decidedAt))} (SGT)
-                          </time>
-                          {decision.reason && (
-                            <p className="text-sm wrap-anywhere text-slate-700">
-                              {decision.reason}
-                            </p>
-                          )}
-                        </>
-                      ) : (
-                        <p className="text-xs text-slate-600">
-                          No reviewer or decision time recorded.
-                        </p>
-                      )}
-                    </div>
-                  ),
-                }
-              })}
-            />
-          </section>
+          <RequestItemList items={request.items} checks={request.itemChecks} />
+          <ApprovalHistory request={request} />
         </div>
       )}
     </Modal>

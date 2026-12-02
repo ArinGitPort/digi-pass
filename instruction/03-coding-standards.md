@@ -2,7 +2,7 @@
 
 ## 7. General Coding Standards
 
-Enable TypeScript strict mode in both frontend and backend.
+Enable TypeScript strict mode in the frontend and nullable reference types in the C# backend.
 
 Follow these software development principles:
 
@@ -93,25 +93,21 @@ interface PassRequest {}
 type ApprovalStatus = string;
 ```
 
-### Backend Filenames
+### C# Backend Naming
 
-Use kebab-case filenames with descriptive suffixes.
+Use PascalCase for namespaces, types, methods, properties, and filenames. Use camelCase for parameters and local variables. Match each public type to its filename.
 
 Examples:
 
 ```text
-pass-request.controller.ts
-pass-request.service.ts
-pass-request.repository.ts
-pass-request.routes.ts
-pass-request.schema.ts
-pass-request.types.ts
-authenticate.middleware.ts
-authorize.middleware.ts
-error-handler.middleware.ts
-database.config.ts
-visitor-pass.client.ts
-visitor-pass.mapper.ts
+PassRequestsController.cs
+PassRequestService.cs
+PassRequestRepository.cs
+CreatePassRequestDto.cs
+ApiExceptionHandler.cs
+VisitorPassClient.cs
+VisitorPassMapper.cs
+VisitorPassOptions.cs
 ```
 
 ### API Naming
@@ -152,30 +148,27 @@ CreatedAt
 UpdatedAt
 ```
 
-Map database records to camelCase application objects at the repository or mapping boundary.
+Map database records to C# models at the repository boundary. Serialize API DTOs with camelCase JSON properties.
 
 Do not rename existing database objects simply to satisfy project naming conventions.
 
 ### Environment Variables
 
-Use UPPER_SNAKE_CASE.
+Use UPPER_SNAKE_CASE for frontend environment variables. For ASP.NET Core configuration, use double underscores to separate hierarchical keys in environment variable overrides.
 
 Examples:
 
 ```text
-NODE_ENV
-PORT
-DB_SERVER
-DB_DATABASE
-DB_PORT
-VISITOR_PASS_API_URL
+ASPNETCORE_ENVIRONMENT
+ConnectionStrings__GatePass
+VisitorPass__ApiUrl
 ```
 
 ## 9. Formatting and Code Quality
 
 Configure ESLint, Prettier, and EditorConfig during project initialization.
 
-Apply the following formatting conventions:
+Apply the following frontend formatting conventions:
 
 - Two-space indentation.
 - Semicolons required.
@@ -210,7 +203,9 @@ Use ESLint for code quality and Prettier for formatting.
 
 Configure applicable lint rules for TypeScript, React, and React Hooks.
 
-Provide applicable npm scripts for:
+Use the repository EditorConfig and .NET analyzers for C#. Use the .NET CLI for backend builds, formatting, and tests.
+
+Provide applicable frontend npm scripts for:
 
 ```text
 dev

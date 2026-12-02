@@ -1,4 +1,10 @@
-export type PassType = 'Gate Pass' | 'Vehicle Pass' | 'Return Pass'
+export const passTypes = [
+  'Gate Pass (Returnable)',
+  'Gate Pass (Non-returnable)',
+  'Vehicle Pass',
+] as const
+
+export type PassType = (typeof passTypes)[number]
 
 export type PassStatus = 'Pending Department Head' | 'Pending HR' | 'Approved' | 'Rejected'
 
@@ -6,7 +12,7 @@ export type ApprovalStage = 'Department Head' | 'HR'
 
 export type ApprovalDecision = {
   outcome: 'Approved' | 'Rejected'
-  reviewer: string
+  reviewer: DemoIdentity
   decidedAt: string
   reason?: string
 }
@@ -16,6 +22,9 @@ export type PassItem = {
   description: string
   quantity: number
 }
+
+export type ItemCheck = { status: 'Found' } | { status: 'Not found'; remarks: string }
+export type ItemChecks = Partial<Record<string, ItemCheck>>
 
 export type DemoIdentity = {
   name: string
@@ -35,6 +44,7 @@ export type PassRequest = {
   submitted: string
   status: PassStatus
   approvalHistory?: Partial<Record<ApprovalStage, ApprovalDecision>>
+  itemChecks?: ItemChecks
   requester: DemoIdentity
   exitAt: string
   returnAt?: string
@@ -44,7 +54,10 @@ export type PassRequest = {
   vehicle?: VehicleDetails
 }
 
-export type PassRequestDraft = Omit<PassRequest, 'id' | 'submitted' | 'status' | 'approvalHistory'>
+export type PassRequestDraft = Omit<
+  PassRequest,
+  'id' | 'submitted' | 'status' | 'approvalHistory' | 'itemChecks'
+>
 
 export type ApprovalDisposition = 'For approval' | 'Approved' | 'Rejected'
 

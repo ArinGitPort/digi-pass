@@ -22,6 +22,7 @@ import {
   MenuFoldOutlined,
   MenuOutlined,
   MenuUnfoldOutlined,
+  SafetyCertificateOutlined,
   SettingOutlined,
   UserOutlined,
 } from '@ant-design/icons'
@@ -33,6 +34,11 @@ const menuItems: MenuProps['items'] = [
   { key: '/', icon: <AppstoreOutlined />, label: <Link to="/">Dashboard</Link> },
   { key: '/requests', icon: <FileTextOutlined />, label: <Link to="/requests">My requests</Link> },
   { key: '/approvals', icon: <AuditOutlined />, label: <Link to="/approvals">Approvals</Link> },
+  {
+    key: '/pass-verification',
+    icon: <SafetyCertificateOutlined />,
+    label: <Link to="/pass-verification">Pass verification</Link>,
+  },
   { type: 'divider' },
   {
     key: '/visitor-passes',

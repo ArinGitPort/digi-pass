@@ -1,5 +1,8 @@
 export const pageContainerClasses = 'mx-auto w-full max-w-[1440px]'
 
+export const passTicketGridClasses =
+  'grid grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))] items-start gap-4'
+
 export const tableIconClasses =
   'grid size-[26px] shrink-0 place-items-center rounded-[7px] bg-[#eff5f6] text-[12px] text-[#52828a]'
 

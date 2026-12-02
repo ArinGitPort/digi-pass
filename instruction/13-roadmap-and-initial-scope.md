@@ -50,7 +50,7 @@ Establish:
 
 - Root repository structure.
 - React and TypeScript frontend.
-- Express and TypeScript backend.
+- ASP.NET Core Web API in C#.
 - Ant Design application configuration.
 - Centralized Ant Design theme.
 - Reusable enterprise application layout.
@@ -59,8 +59,8 @@ Establish:
 - React Router configuration.
 - TanStack Query configuration.
 - Axios API client.
-- Backend environment validation.
-- SQL Server connection pool configuration.
+- ASP.NET Core configuration and startup validation.
+- SQL Server connection configuration using Microsoft.Data.SqlClient.
 - Centralized application error classes.
 - Centralized error-handling middleware.
 - Health-check endpoint.
