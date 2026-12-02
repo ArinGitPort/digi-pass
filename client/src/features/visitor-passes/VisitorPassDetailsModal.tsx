@@ -6,6 +6,7 @@ import {
 } from '@ant-design/icons'
 import { Button, Image, Modal } from 'antd'
 import { VisitStatusTag } from './VisitStatusTag'
+import { formatRecordDate, formatRecordDateTime } from '../../utils/record-dates'
 import type { VisitorPass } from './visitor-preview-data'
 
 function DetailField({ label, value }: { label: string; value: string }) {
@@ -62,7 +63,7 @@ export function VisitorPassDetailsModal({
                 </dd>
               </div>
               <DetailField label="Host department" value={visit.host} />
-              <DetailField label="Visit date" value={visit.visitDate} />
+              <DetailField label="Visit date" value={formatRecordDate(visit.visitDate)} />
             </dl>
           </section>
 
@@ -80,8 +81,14 @@ export function VisitorPassDetailsModal({
               <ClockCircleOutlined aria-hidden /> Attendance
             </h3>
             <dl className="mt-3 grid grid-cols-2 gap-3">
-              <DetailField label="Check-in" value={visit.checkIn ?? 'Not checked in'} />
-              <DetailField label="Check-out" value={visit.checkOut ?? 'Not checked out'} />
+              <DetailField
+                label="Check-in"
+                value={visit.checkIn ? formatRecordDateTime(visit.checkIn) : 'Not checked in'}
+              />
+              <DetailField
+                label="Check-out"
+                value={visit.checkOut ? formatRecordDateTime(visit.checkOut) : 'Not checked out'}
+              />
             </dl>
           </section>
           <section className="min-w-0 rounded-lg border border-slate-200 bg-white p-4">

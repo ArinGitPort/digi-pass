@@ -16,6 +16,7 @@ import {
   recordMetadataClasses,
   tableIconClasses,
 } from '../../styles/uiClasses'
+import { formatRecordDate, formatRecordDateTime } from '../../utils/record-dates'
 import { sampleVisitorPasses } from './visitor-preview-data'
 import type { VisitorPass, VisitStatus } from './visitor-preview-data'
 import { VisitorPassDetailsModal } from './VisitorPassDetailsModal'
@@ -62,17 +63,19 @@ const columns: TableColumnsType<VisitorPass> = [
   {
     title: 'VISIT DATE',
     dataIndex: 'visitDate',
-    render: (date: string) => <span className={recordMetadataClasses}>{date}</span>,
+    render: (date: string) => (
+      <span className={recordMetadataClasses}>{formatRecordDate(date)}</span>
+    ),
   },
   {
     title: 'CHECK-IN',
     dataIndex: 'checkIn',
-    render: (time?: string) => time ?? '—',
+    render: (time?: string) => (time ? formatRecordDateTime(time) : '—'),
   },
   {
     title: 'CHECK-OUT',
     dataIndex: 'checkOut',
-    render: (time?: string) => time ?? '—',
+    render: (time?: string) => (time ? formatRecordDateTime(time) : '—'),
   },
   {
     title: 'STATUS',
@@ -97,6 +100,7 @@ export function VisitorPassesPage() {
         visit.organization,
         visit.purpose,
         visit.host,
+        formatRecordDate(visit.visitDate),
       ].some((field) => field.toLowerCase().includes(searchTerm)),
   )
   const { pageItems, pagination, resetPage } = useListPagination(visibleVisits)
@@ -110,7 +114,7 @@ export function VisitorPassesPage() {
       />
       <div className="max-w-[730px]">
         <SearchFilterBar<VisitStatus>
-          searchLabel="Search visitor name, ID, or purpose"
+          searchLabel="Search visitors"
           query={query}
           onQueryChange={(value) => {
             setQuery(value)

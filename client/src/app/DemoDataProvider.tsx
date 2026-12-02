@@ -1,6 +1,11 @@
 import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import { demoReviewers, engineeringDemoIdentity, sampleRequests } from '../data/preview-data'
+import {
+  demoReviewers,
+  demoSecurityReviewer,
+  engineeringDemoIdentity,
+  sampleRequests,
+} from '../data/preview-data'
 import type {
   ApprovalDecision,
   ApprovalStage,
@@ -10,6 +15,11 @@ import type {
   PassRequestDraft,
 } from '../types/pass'
 import { DemoDataContext } from './demo-data-context'
+import {
+  canEditPreviewItemChecks,
+  canSignOffPreviewPass,
+  getUnreturnedPreviewItems,
+} from './demo-item-checks'
 
 function pendingStage(status: PassRequest['status']): ApprovalStage | undefined {
   if (status === 'Pending Department Head') return 'Department Head'
@@ -65,7 +75,7 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
         const request: PassRequest = {
           ...draft,
           id: `GP-DEMO-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
-          submitted: new Date().toLocaleString(),
+          submitted: new Date().toISOString(),
           status: 'Pending Department Head',
         }
         setRequests((current) => [request, ...current])
@@ -78,7 +88,7 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
       saveItemChecks: (id: string, checks: ItemChecks) => {
         setRequests((current) =>
           current.map((request) => {
-            if (request.id !== id || request.status !== 'Approved') return request
+            if (request.id !== id || !canEditPreviewItemChecks(request)) return request
             const hasMissingRemark = request.items.some(({ id: itemId }) => {
               const check = checks[itemId]
               return check?.status === 'Not found' && !check.remarks.trim()
@@ -92,6 +102,38 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
             )
             return { ...request, itemChecks }
           }),
+        )
+      },
+      recordItemReturns: (id: string, dates: Record<string, string>) => {
+        const now = Date.now()
+        setRequests((current) =>
+          current.map((request) => {
+            if (request.id !== id) return request
+            const entries = getUnreturnedPreviewItems(request).flatMap(({ id: itemId }) => {
+              const returnedAt = dates[itemId]
+              const timestamp = Date.parse(returnedAt ?? '')
+              if (!Number.isFinite(timestamp) || timestamp > now) return []
+              return [[itemId, { returnedAt, recordedBy: { ...demoSecurityReviewer } }]] as const
+            })
+            if (!entries.length) return request
+            return {
+              ...request,
+              itemReturns: { ...request.itemReturns, ...Object.fromEntries(entries) },
+            }
+          }),
+        )
+      },
+      signOffPass: (id: string) => {
+        const securitySignOff = {
+          reviewer: { ...demoSecurityReviewer },
+          decidedAt: new Date().toISOString(),
+        }
+        setRequests((current) =>
+          current.map((request) =>
+            request.id === id && canSignOffPreviewPass(request)
+              ? { ...request, securitySignOff }
+              : request,
+          ),
         )
       },
     }

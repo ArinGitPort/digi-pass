@@ -12,6 +12,8 @@ import { NewRequestModal } from './NewRequestModal'
 import { RequestDetailsModal } from './RequestDetailsModal'
 import type { PassRequest, PassRequestDraft, PassStatus } from '../../types/pass'
 import { cardTitleClasses, dataCardClasses, pageContainerClasses } from '../../styles/uiClasses'
+import { approvalStatusLabel, getPassStatusDisplay } from '../../utils/pass-display'
+import { formatRecordDateTime } from '../../utils/record-dates'
 
 const requestStatuses: PassStatus[] = [
   'Pending Department Head',
@@ -19,7 +21,10 @@ const requestStatuses: PassStatus[] = [
   'Approved',
   'Rejected',
 ]
-const statusOptions = requestStatuses.map((status) => ({ label: status, value: status }))
+const statusOptions = requestStatuses.map((status) => ({
+  label: approvalStatusLabel(status),
+  value: status,
+}))
 
 export function RequestsPage() {
   const { message } = AntApp.useApp()
@@ -29,18 +34,20 @@ export function RequestsPage() {
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState<PassStatus>()
   const searchTerm = query.trim().toLowerCase()
-  const visibleRequests = requests.filter(
-    (request) =>
-      (!status || request.status === status) &&
-      [
-        request.id,
-        request.type,
-        request.submitted,
-        request.status,
-        request.destination,
-        request.purpose,
-      ].some((field) => field.toLowerCase().includes(searchTerm)),
-  )
+  const visibleRequests = requests.filter((request) => {
+    if (status && request.status !== status) return false
+    const { primary, approvalLabel } = getPassStatusDisplay(request, request.status)
+    return [
+      request.id,
+      request.type,
+      request.submitted,
+      formatRecordDateTime(request.submitted),
+      primary.text,
+      approvalLabel ?? '',
+      request.destination,
+      request.purpose,
+    ].some((field) => field.toLowerCase().includes(searchTerm))
+  })
   const { pageItems, pagination, resetPage } = useListPagination(visibleRequests)
 
   const handleSubmit = (draft: PassRequestDraft) => {
@@ -66,8 +73,8 @@ export function RequestsPage() {
             setQuery(value)
             resetPage()
           }}
-          filterLabel="Request status"
-          filterPlaceholder="All statuses"
+          filterLabel="Approval status"
+          filterPlaceholder="All approval statuses"
           filterOptions={statusOptions}
           filterValue={status}
           onFilterChange={(value) => {

@@ -16,6 +16,8 @@ export type DemoDataContextValue = {
   approveTicket: (ticketId: string, stage: ApprovalStage) => void
   rejectTicket: (ticketId: string, stage: ApprovalStage, reason: string) => void
   saveItemChecks: (requestId: string, checks: ItemChecks) => void
+  recordItemReturns: (requestId: string, dates: Record<string, string>) => void
+  signOffPass: (requestId: string) => void
 }
 
 export const DemoDataContext = createContext<DemoDataContextValue | null>(null)

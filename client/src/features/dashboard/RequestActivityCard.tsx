@@ -2,6 +2,7 @@ import { Card, Empty } from 'antd'
 import { PassStatusTag } from '../../components/common/PassStatusTag'
 import { cardTitleClasses, dataCardClasses, recordMetadataClasses } from '../../styles/uiClasses'
 import type { PassRequest } from '../../types/pass'
+import { formatRecordDateTime } from '../../utils/record-dates'
 
 export function RequestActivityCard({ requests }: { requests: PassRequest[] }) {
   return (
@@ -27,9 +28,9 @@ export function RequestActivityCard({ requests }: { requests: PassRequest[] }) {
                   {request.type} · {request.id}
                 </p>
                 <p className={recordMetadataClasses}>{request.requester.name}</p>
-                <p className={recordMetadataClasses}>{request.submitted}</p>
+                <p className={recordMetadataClasses}>{formatRecordDateTime(request.submitted)}</p>
               </div>
-              <PassStatusTag status={request.status} />
+              <PassStatusTag request={request} />
             </li>
           ))}
         </ul>

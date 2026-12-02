@@ -27,7 +27,9 @@ The proposed application modules include:
 - Request details.
 - Request status tracking.
 
-The request form offers Gate Pass (Returnable), Gate Pass (Non-returnable), and Vehicle Pass. A returnable gate pass requires an expected return date and time after the planned exit. A non-returnable gate pass has no expected return field.
+The preview request form uses the interview's labels for returnable and non-returnable gate passes and Vehicle Routing Slip. It shows a responsible person for gate passes, optional serial numbers for returnable items, and a driver for vehicle routing slips. The existing preview still requires an expected return for returnable gate passes while HR confirms the production rule.
+
+A new request opens with no pass type selected. Show the requester identity and pass type first, then reveal the applicable fields and enable submission once a pass type is chosen.
 
 ### Approval Management
 
@@ -55,7 +57,15 @@ The request form offers Gate Pass (Returnable), Gate Pass (Non-returnable), and 
 
 ### Verification
 
-After Department Head and HR approval, the Pass verification preview shows the original item list and quantities. Guards can mark each item as found or not found. Show a red Not found badge next to a missing item and require a verification remark before saving. Keep the item name and quantity fully readable. Item checks are separate from the pass approval decision and do not change the submitted list.
+Non-returnable gate passes finish at HR approval and show Approved. Keep the submitted items and approval history available in request details. The Security queue handles approved returnable gate passes and vehicle routing slips.
+
+For returnable passes, show the original items and quantities. Security records Taken out or Not taken out. Require a remark for Not taken out and show it in red. Exclude items not taken out from the items that must be returned.
+
+Show Approved for exit after Department Head and HR approval. Show Waiting for return when no outgoing items have been returned and Return in progress when some have been returned. Once all outgoing items have recorded returns, show Ready to complete. Security uses Mark as complete to record Completed, along with the person and the completion time.
+
+Keep planned exit and expected return separate from actual return. Record an actual return date and time when each item line is returned in full. Display a red Returned late badge when the actual return is later than the expected return. Show the actual final return date when all outgoing items have returned.
+
+Vehicle trip details separate planned departure from security clearance and actual departure and arrival readings. Show Ready to complete once clearance, departure, and arrival are all on record. The preview uses sample trip records and a demo Security identity.
 
 - Approved pass lookup.
 - Pass validity verification.

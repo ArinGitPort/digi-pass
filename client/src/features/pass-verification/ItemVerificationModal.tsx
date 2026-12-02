@@ -3,6 +3,7 @@ import { CheckOutlined, CloseOutlined } from '@ant-design/icons'
 import { Button, Form, Input, Modal, Segmented, Tag } from 'antd'
 import { PassIdentityPanel } from '../../components/common/PassIdentityPanel'
 import { RequestItemList } from '../../components/common/RequestItemList'
+import { approvalStatusLabel, itemCheckLabel, verificationColors } from '../../utils/pass-display'
 import type { ItemCheck, ItemChecks, PassRequest } from '../../types/pass'
 
 type DraftCheck = { status: 'Unchecked' | ItemCheck['status']; remarks?: string }
@@ -13,16 +14,16 @@ const maxRemarksLength = 500
 const checkOptions = [
   { label: 'Unchecked', value: 'Unchecked' },
   {
-    label: 'Found',
+    label: itemCheckLabel('Found'),
     value: 'Found',
     icon: <CheckOutlined aria-hidden className="text-green-700" />,
   },
   {
-    label: 'Not found',
+    label: itemCheckLabel('Not found'),
     value: 'Not found',
     icon: <CloseOutlined aria-hidden className="text-red-700" />,
   },
-]
+] as const
 
 function ItemCheckForm({
   request,
@@ -91,8 +92,8 @@ function ItemCheckForm({
                       × {item.quantity}
                     </span>
                     {isMissing && (
-                      <Tag color="red" className="m-0">
-                        Not found
+                      <Tag color={verificationColors.exception} className="m-0">
+                        {itemCheckLabel('Not found')}
                       </Tag>
                     )}
                   </div>
@@ -105,7 +106,7 @@ function ItemCheckForm({
                       block
                       size="small"
                       aria-label={`Check result for ${item.description}`}
-                      options={checkOptions}
+                      options={[...checkOptions]}
                       className="bg-slate-100"
                       classNames={{
                         label:
@@ -115,6 +116,11 @@ function ItemCheckForm({
                   </Form.Item>
                 </div>
 
+                {item.serialNumber && (
+                  <p className="mt-1 text-record-meta wrap-anywhere text-slate-600">
+                    Serial number: {item.serialNumber}
+                  </p>
+                )}
                 {isMissing && (
                   <Form.Item
                     name={['checks', item.id, 'remarks']}
@@ -129,12 +135,12 @@ function ItemCheckForm({
                       {
                         required: true,
                         whitespace: true,
-                        message: 'Enter a remark for this missing item.',
+                        message: 'Enter a remark for this item.',
                       },
                     ]}
                   >
                     <Input.TextArea
-                      placeholder="Explain what was missing"
+                      placeholder="Explain why this item was not taken out"
                       autoSize={{ minRows: 2, maxRows: 4 }}
                       maxLength={maxRemarksLength}
                     />
@@ -163,7 +169,7 @@ export function ItemVerificationModal({
 
   return (
     <Modal
-      title="Verify pass items"
+      title="Check pass items"
       open={request !== null}
       onCancel={onClose}
       centered
@@ -174,7 +180,7 @@ export function ItemVerificationModal({
           <Button onClick={onClose}>{hasItems ? 'Cancel' : 'Close'}</Button>
           {hasItems && (
             <Button type="primary" htmlType="submit" form={formId}>
-              Save verification
+              Save checks
             </Button>
           )}
         </div>
@@ -185,9 +191,7 @@ export function ItemVerificationModal({
           <div className="rounded-lg border border-teal-200 bg-teal-50 p-3 text-teal-950">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-card-title font-semibold">{request.type}</h2>
-              <Tag color="green" className="m-0">
-                Fully approved
-              </Tag>
+              <Tag className="m-0">{approvalStatusLabel(request.status, request.type)}</Tag>
             </div>
             <p className="mt-1 text-record-meta">{request.id}</p>
           </div>
@@ -195,7 +199,7 @@ export function ItemVerificationModal({
           {hasItems ? (
             <>
               <p className="text-record-meta text-slate-600">
-                Select a result for each item. Items marked not found require a remark.
+                Record which items were taken out. Add a remark for items not taken out.
               </p>
               <ItemCheckForm
                 key={request.id}

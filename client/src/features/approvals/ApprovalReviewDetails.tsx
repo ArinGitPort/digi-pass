@@ -1,16 +1,10 @@
 import { AuditOutlined } from '@ant-design/icons'
-import { Descriptions, Tag } from 'antd'
+import { Tag } from 'antd'
 import { ApprovalHistory } from '../../components/common/ApprovalHistory'
-import { RequestItemList } from '../../components/common/RequestItemList'
+import { PassRequestSections } from '../../components/common/PassRequestSections'
 import { PassIdentityPanel } from '../../components/common/PassIdentityPanel'
 import { demoReviewers } from '../../data/preview-data'
 import type { ApprovalStage, PassRequest } from '../../types/pass'
-
-const scheduleFormatter = new Intl.DateTimeFormat('en-SG', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-  timeZone: 'Asia/Singapore',
-})
 
 export function ApprovalReviewDetails({
   request,
@@ -28,42 +22,7 @@ export function ApprovalReviewDetails({
       </section>
       <PassIdentityPanel identity={request.requester} />
 
-      <Descriptions
-        size="small"
-        column={{ xs: 1, sm: 2 }}
-        layout="vertical"
-        className="rounded-lg border border-slate-200 bg-slate-50 p-3"
-        items={[
-          { key: 'destination', label: 'Destination', children: request.destination },
-          {
-            key: 'exit',
-            label: 'Planned exit (SGT)',
-            children: scheduleFormatter.format(new Date(request.exitAt)),
-          },
-          ...(request.returnAt
-            ? [
-                {
-                  key: 'return',
-                  label: 'Expected return (SGT)',
-                  children: scheduleFormatter.format(new Date(request.returnAt)),
-                },
-              ]
-            : []),
-          ...(request.vehicle
-            ? [
-                {
-                  key: 'vehicle',
-                  label: 'Vehicle',
-                  children: `${request.vehicle.make} ${request.vehicle.model} · ${request.vehicle.plateNumber}`,
-                },
-              ]
-            : []),
-          { key: 'submitted', label: 'Submitted', children: request.submitted },
-          { key: 'purpose', label: 'Purpose', children: request.purpose, span: 'filled' },
-        ]}
-      />
-
-      <RequestItemList items={request.items} checks={request.itemChecks} />
+      <PassRequestSections request={request} />
       <ApprovalHistory request={request} />
 
       <section className="flex items-start gap-3 rounded-md border border-sky-200 border-s-4 border-s-sky-600 bg-sky-50 px-3 py-3">

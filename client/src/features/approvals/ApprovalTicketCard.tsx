@@ -1,14 +1,10 @@
 import { CheckOutlined, CloseOutlined, EyeOutlined } from '@ant-design/icons'
 import { Button, Flex, Typography } from 'antd'
 import { PassTicketCard } from '../../components/common/PassTicketCard'
-import type { ApprovalDisposition, ApprovalTicket } from '../../types/pass'
+import type { ApprovalTicket } from '../../types/pass'
+import { getApprovalTicketStatus, getPassStatusDisplay } from '../../utils/pass-display'
 
 const { Text } = Typography
-const ribbonColors: Record<ApprovalDisposition, string> = {
-  'For approval': 'orange',
-  Approved: 'green',
-  Rejected: 'red',
-}
 
 type ApprovalTicketCardProps = {
   ticket: ApprovalTicket
@@ -23,11 +19,12 @@ export function ApprovalTicketCard({
   onReject,
   onViewDetails,
 }: ApprovalTicketCardProps) {
+  const { primary, approvalLabel } = getPassStatusDisplay(ticket, getApprovalTicketStatus(ticket))
   return (
     <PassTicketCard
       ticket={ticket}
-      ribbon={{ text: ticket.disposition, color: ribbonColors[ticket.disposition] }}
-      stageLabel={`${ticket.stage} review`}
+      ribbon={primary}
+      stageLabel={approvalLabel}
       notice={
         ticket.disposition === 'Rejected' &&
         ticket.rejectionReason && (
@@ -45,13 +42,18 @@ export function ApprovalTicketCard({
             wrap
             className="[&>.ant-btn]:text-xs [&>.ant-btn]:font-medium"
           >
-            <Button size="small" danger icon={<CloseOutlined />} onClick={() => onReject(ticket)}>
+            <Button
+              size="small"
+              danger
+              icon={<CloseOutlined aria-hidden />}
+              onClick={() => onReject(ticket)}
+            >
               Reject
             </Button>
             <Button
               size="small"
               type="primary"
-              icon={<CheckOutlined />}
+              icon={<CheckOutlined aria-hidden />}
               onClick={() => onApprove(ticket)}
             >
               Approve
@@ -59,8 +61,12 @@ export function ApprovalTicketCard({
           </Flex>
         ) : (
           <Flex justify="flex-end">
-            <Button size="small" icon={<EyeOutlined />} onClick={() => onViewDetails(ticket)}>
-              View approval history
+            <Button
+              size="small"
+              icon={<EyeOutlined aria-hidden />}
+              onClick={() => onViewDetails(ticket)}
+            >
+              View details
             </Button>
           </Flex>
         )

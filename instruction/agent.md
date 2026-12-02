@@ -17,6 +17,7 @@ This folder contains the project guidelines, organized by topic. Read this index
 - [Git and documentation](11-git-and-documentation.md) — version control and project documentation.
 - [Agent workflow](12-agent-workflow.md) — before, during, and after implementation; definition of done.
 - [Roadmap and initial scope](13-roadmap-and-initial-scope.md) — development phases and the Phase 1 boundary.
+- [UI wording and consistency](14-ui-wording-and-consistency.md) — action labels, status badges, accessibility, and date formats.
 
 ## Working rules
 

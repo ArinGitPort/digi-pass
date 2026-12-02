@@ -3,7 +3,7 @@ import { Button, Modal } from 'antd'
 import { ApprovalHistory } from '../../components/common/ApprovalHistory'
 import { PassIdentityPanel } from '../../components/common/PassIdentityPanel'
 import { PassStatusTag } from '../../components/common/PassStatusTag'
-import { RequestItemList } from '../../components/common/RequestItemList'
+import { PassRequestSections } from '../../components/common/PassRequestSections'
 import type { PassRequest } from '../../types/pass'
 
 export function RequestDetailsModal({
@@ -35,21 +35,11 @@ export function RequestDetailsModal({
               </div>
             </div>
             <div className="self-start">
-              <PassStatusTag status={request.status} />
+              <PassStatusTag request={request} />
             </div>
           </div>
           <PassIdentityPanel identity={request.requester} />
-          <dl className="grid gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-            <div>
-              <dt className="text-xs font-medium text-slate-600">Submitted</dt>
-              <dd className="mt-1 text-sm font-semibold">{request.submitted}</dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium text-slate-600">Purpose</dt>
-              <dd className="mt-1 text-sm font-semibold wrap-anywhere">{request.purpose}</dd>
-            </div>
-          </dl>
-          <RequestItemList items={request.items} checks={request.itemChecks} />
+          <PassRequestSections request={request} />
           <ApprovalHistory request={request} />
         </div>
       )}

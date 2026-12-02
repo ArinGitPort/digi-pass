@@ -11,6 +11,7 @@ import { AddActionButton } from '../../components/common/AddActionButton'
 import { MetricCard } from '../../components/common/MetricCard'
 import { PageHeading } from '../../components/common/PageHeading'
 import type { PassRequestDraft } from '../../types/pass'
+import { vehicleRoutingSlip } from '../../types/pass'
 import { NewRequestModal } from '../requests/NewRequestModal'
 import { RequestActivityCard } from './RequestActivityCard'
 import { RecentRequestsCard } from './RecentRequestsCard'
@@ -24,7 +25,7 @@ export function DashboardPage() {
     (request) => request.status === 'Pending Department Head' || request.status === 'Pending HR',
   ).length
   const approved = requests.filter((request) => request.status === 'Approved').length
-  const vehiclePasses = requests.filter((request) => request.type === 'Vehicle Pass').length
+  const vehiclePasses = requests.filter((request) => request.type === vehicleRoutingSlip).length
 
   const handleSubmit = (draft: PassRequestDraft) => {
     addRequest(draft)
@@ -58,7 +59,7 @@ export function DashboardPage() {
         </Col>
         <Col xs={24} sm={12} xl={6}>
           <MetricCard
-            title="Awaiting review"
+            title="Waiting for approval"
             value={awaitingReview}
             icon={<ClockCircleOutlined />}
             tone="amber"
@@ -67,7 +68,7 @@ export function DashboardPage() {
         </Col>
         <Col xs={24} sm={12} xl={6}>
           <MetricCard
-            title="Approved"
+            title="Approved by HR"
             value={approved}
             icon={<CheckCircleOutlined />}
             tone="green"
@@ -76,7 +77,7 @@ export function DashboardPage() {
         </Col>
         <Col xs={24} sm={12} xl={6}>
           <MetricCard
-            title="Vehicle passes"
+            title="Vehicle routing slips"
             value={vehiclePasses}
             icon={<CarOutlined />}
             tone="slate"

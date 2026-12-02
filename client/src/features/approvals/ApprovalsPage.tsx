@@ -4,16 +4,33 @@ import { ConfirmModal } from '../../components/common/ConfirmModal'
 import { PageHeading } from '../../components/common/PageHeading'
 import { SearchFilterBar } from '../../components/common/SearchFilterBar'
 import { useDemoData } from '../../app/demo-data-context'
-import type { ApprovalDisposition, ApprovalTicket } from '../../types/pass'
+import type { ApprovalTicket, PassStatus } from '../../types/pass'
 import { ApprovalTicketCard } from './ApprovalTicketCard'
 import { ApprovalReviewDetails } from './ApprovalReviewDetails'
 import { RequestDetailsModal } from '../requests/RequestDetailsModal'
 import { pageContainerClasses, passTicketGridClasses } from '../../styles/uiClasses'
+import {
+  approvalStatusLabel,
+  getApprovalTicketStatus,
+  getPassStatusDisplay,
+  requiresSecurityReview,
+} from '../../utils/pass-display'
+import { formatRecordDateTime } from '../../utils/record-dates'
 
 const { Text } = Typography
 const { TextArea } = Input
-const approvalStatuses: ApprovalDisposition[] = ['For approval', 'Approved', 'Rejected']
-const statusOptions = approvalStatuses.map((status) => ({ label: status, value: status }))
+type ApprovalFilter = 'For approval' | PassStatus
+const approvalStatuses: ApprovalFilter[] = [
+  'For approval',
+  'Pending Department Head',
+  'Pending HR',
+  'Approved',
+  'Rejected',
+]
+const statusOptions = approvalStatuses.map((status) => ({
+  label: status === 'For approval' ? 'Waiting for approval' : approvalStatusLabel(status),
+  value: status,
+}))
 
 type ReviewAction = { kind: 'approve' | 'reject'; ticket: ApprovalTicket }
 
@@ -27,23 +44,27 @@ export function ApprovalsPage() {
   const [rejectionForm] = Form.useForm<{ reason: string }>()
   const isRejecting = reviewAction?.kind === 'reject'
   const [query, setQuery] = useState('')
-  const [status, setStatus] = useState<ApprovalDisposition>()
+  const [status, setStatus] = useState<ApprovalFilter>()
   const searchTerm = query.trim().toLowerCase()
-  const visibleTickets = approvalTickets.filter(
-    (ticket) =>
-      (!status || ticket.disposition === status) &&
-      [
-        ticket.id,
-        ticket.type,
-        ticket.requester.name,
-        ticket.requester.employeeId,
-        ticket.requester.department,
-        ticket.destination,
-        ticket.purpose,
-        ticket.stage,
-        ticket.disposition,
-      ].some((field) => field.toLowerCase().includes(searchTerm)),
-  )
+  const visibleTickets = approvalTickets.filter((ticket) => {
+    const ticketStatus = getApprovalTicketStatus(ticket)
+    if (status && ticket.disposition !== status && ticketStatus !== status) return false
+    const { primary, approvalLabel } = getPassStatusDisplay(ticket, ticketStatus)
+    return [
+      ticket.id,
+      ticket.type,
+      ticket.requester.name,
+      ticket.requester.employeeId,
+      ticket.requester.department,
+      ticket.destination,
+      ticket.purpose,
+      ticket.stage,
+      primary.text,
+      approvalLabel ?? '',
+      formatRecordDateTime(ticket.submitted),
+      formatRecordDateTime(ticket.exitAt),
+    ].some((field) => field.toLowerCase().includes(searchTerm))
+  })
   const pendingCount = visibleTickets.filter(
     (ticket) => ticket.disposition === 'For approval',
   ).length
@@ -55,7 +76,9 @@ export function ApprovalsPage() {
     message.success(
       ticket.stage === 'Department Head'
         ? 'Demo ticket advanced to HR review.'
-        : 'Demo ticket marked approved.',
+        : requiresSecurityReview(ticket.type)
+          ? 'HR approval recorded. The pass is now in Pass verification.'
+          : 'HR approval recorded. The pass is approved.',
     )
     setReviewAction(null)
   }
@@ -78,12 +101,12 @@ export function ApprovalsPage() {
 
       <section className="mt-5" aria-label="Approval queue">
         <div className="max-w-[730px]">
-          <SearchFilterBar<ApprovalDisposition>
+          <SearchFilterBar<ApprovalFilter>
             searchLabel="Search approval tickets"
             query={query}
             onQueryChange={setQuery}
             filterLabel="Approval status"
-            filterPlaceholder="All statuses"
+            filterPlaceholder="All approval statuses"
             filterOptions={statusOptions}
             filterValue={status}
             onFilterChange={setStatus}
@@ -91,7 +114,7 @@ export function ApprovalsPage() {
         </div>
         <Flex className="mt-5 mb-3" align="center" justify="space-between" gap={8} wrap>
           <Text strong>Approval queue</Text>
-          <Text type="secondary">{pendingCount} awaiting review</Text>
+          <Text type="secondary">{pendingCount} waiting for approval</Text>
         </Flex>
 
         {visibleTickets.length > 0 ? (
@@ -157,7 +180,9 @@ export function ApprovalsPage() {
               <p>
                 {reviewAction.ticket.stage === 'Department Head'
                   ? 'This request will move to HR for final review.'
-                  : 'This request will be marked approved.'}
+                  : requiresSecurityReview(reviewRequest.type)
+                    ? 'HR approval sends this pass to Pass verification.'
+                    : 'HR approval is the final step for this pass.'}
               </p>
             )}
           </div>

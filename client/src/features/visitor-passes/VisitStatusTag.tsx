@@ -1,11 +1,12 @@
 import { Tag } from 'antd'
 import { statusTagClasses } from '../../styles/uiClasses'
 import type { VisitStatus } from './visitor-preview-data'
+import { verificationColors } from '../../utils/pass-display'
 
 const statusColors: Record<VisitStatus, string> = {
-  Scheduled: 'blue',
-  'Checked in': 'green',
-  'Checked out': 'default',
+  Scheduled: verificationColors.pending,
+  'Checked in': verificationColors.inProgress,
+  'Checked out': verificationColors.confirmed,
 }
 
 export function VisitStatusTag({

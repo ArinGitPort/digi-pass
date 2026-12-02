@@ -10,12 +10,20 @@ import {
   TeamOutlined,
   UserOutlined,
 } from '@ant-design/icons'
-import dayjs from 'dayjs'
 import type { ReactNode } from 'react'
 import { RequestItemList } from './RequestItemList'
 import type { PassRequest } from '../../types/pass'
+import { returnableGatePass, vehicleRoutingSlip } from '../../types/pass'
+import { getActualFinalReturn, isLateReturn, verificationColors } from '../../utils/pass-display'
+import { formatRecordDateTime } from '../../utils/record-dates'
 
 const { Text, Title } = Typography
+const ribbonBackgrounds: Record<string, string> = {
+  gold: '#925800',
+  blue: '#0958d9',
+  green: '#237804',
+  red: '#a8071a',
+}
 
 const detailLabel = (icon: ReactNode, text: string) => (
   <span className="inline-flex items-center gap-[5px] whitespace-nowrap">
@@ -39,11 +47,16 @@ export function PassTicketCard({
   notice,
   footer,
 }: PassTicketCardProps) {
+  const isVehicle = ticket.type === vehicleRoutingSlip
+  const actualFinalReturn = getActualFinalReturn(ticket)
   return (
     <Badge.Ribbon
       text={ribbon.text}
-      color={ribbon.color}
-      classNames={{ indicator: 'text-xs leading-[22px] font-semibold' }}
+      color={ribbonBackgrounds[ribbon.color] ?? ribbon.color}
+      classNames={{
+        indicator: 'text-xs leading-[22px] font-semibold',
+        content: 'text-white',
+      }}
     >
       <Card className="w-full border border-[#e5ebee] shadow-[0_3px_12px_rgb(24_54_68_/_3%)] [&_.ant-card-body]:flex [&_.ant-card-body]:flex-col [&_.ant-card-body]:px-[17px] [&_.ant-card-body]:pt-[15px] [&_.ant-card-body]:pb-[13px] max-[600px]:[&_.ant-card-body]:px-3">
         <div className="mb-2">
@@ -90,15 +103,36 @@ export function PassTicketCard({
             },
             {
               key: 'exitAt',
-              label: detailLabel(<CalendarOutlined />, 'Planned exit'),
-              children: dayjs(ticket.exitAt).format('MMM D, YYYY, h:mm A'),
+              label: detailLabel(
+                <CalendarOutlined />,
+                isVehicle ? 'Planned departure' : 'Planned exit',
+              ),
+              children: formatRecordDateTime(ticket.exitAt),
             },
-            ...(ticket.returnAt
+            ...(ticket.returnAt && ticket.type === returnableGatePass
               ? [
                   {
                     key: 'returnAt',
                     label: detailLabel(<RollbackOutlined />, 'Expected return'),
-                    children: dayjs(ticket.returnAt).format('MMM D, YYYY, h:mm A'),
+                    children: formatRecordDateTime(ticket.returnAt),
+                  },
+                ]
+              : []),
+            ...(actualFinalReturn
+              ? [
+                  {
+                    key: 'actual-final-return',
+                    label: detailLabel(<ClockCircleOutlined />, 'Actual final return'),
+                    children: (
+                      <span className="inline-flex flex-wrap items-center gap-1">
+                        {formatRecordDateTime(actualFinalReturn)}
+                        {isLateReturn(actualFinalReturn, ticket.returnAt) && (
+                          <Tag color={verificationColors.exception} className="m-0 text-[10px]">
+                            Returned late
+                          </Tag>
+                        )}
+                      </span>
+                    ),
                   },
                 ]
               : []),
@@ -112,8 +146,17 @@ export function PassTicketCard({
               label: detailLabel(<FileTextOutlined />, 'Purpose'),
               children: ticket.purpose,
             },
-            ...(ticket.vehicle
+            ...(isVehicle && ticket.vehicle
               ? [
+                  ...(ticket.vehicle.driverName
+                    ? [
+                        {
+                          key: 'driver',
+                          label: detailLabel(<UserOutlined />, 'Driver'),
+                          children: ticket.vehicle.driverName,
+                        },
+                      ]
+                    : []),
                   {
                     key: 'vehicle',
                     label: detailLabel(<CarOutlined />, 'Vehicle'),
@@ -124,14 +167,25 @@ export function PassTicketCard({
             {
               key: 'submitted',
               label: detailLabel(<ClockCircleOutlined />, 'Submitted'),
-              children: ticket.submitted,
+              children: formatRecordDateTime(ticket.submitted),
             },
           ]}
         />
 
-        <div className="my-2">
-          <RequestItemList items={ticket.items} checks={ticket.itemChecks} />
-        </div>
+        {!isVehicle && (
+          <div className="my-2">
+            <RequestItemList
+              items={ticket.items}
+              checks={ticket.itemChecks}
+              returnTracking={
+                ticket.type === returnableGatePass && ticket.itemChecks
+                  ? (ticket.itemReturns ?? {})
+                  : undefined
+              }
+              expectedReturnAt={ticket.returnAt}
+            />
+          </div>
+        )}
 
         {notice}
         <div className="mt-auto border-t border-[#edf0f2] pt-[9px]">{footer}</div>

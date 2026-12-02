@@ -148,6 +148,10 @@ Maintain a restrained and consistent enterprise visual style.
 
 Use dark slate for headings, muted slate for helper text, and teal for primary actions and informational emphasis. Keep destructive actions and validation errors red.
 
+Follow the [UI Wording and Consistency guide](14-ui-wording-and-consistency.md) for shared status labels, color meanings, date formats, and accessibility.
+
+Ticket ribbons use white labels on deeper status colors for readable contrast.
+
 For long forms in a modal, keep the header and action footer visible while the form body scrolls. Stack form columns on small screens.
 
 Use the shared Ant Design theme for modal headers, with the primary teal background (`#176b87`) and a white title and close icon.

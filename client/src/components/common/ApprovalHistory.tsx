@@ -1,17 +1,13 @@
 import { AuditOutlined } from '@ant-design/icons'
 import { Tag, Timeline } from 'antd'
 import type { ApprovalStage, PassRequest } from '../../types/pass'
+import { approvalStatusLabel, verificationColors } from '../../utils/pass-display'
+import { formatRecordDateTime } from '../../utils/record-dates'
 
 const approvalStages: { key: ApprovalStage; label: string }[] = [
   { key: 'Department Head', label: 'Department Head' },
   { key: 'HR', label: 'Human Resources (HR)' },
 ]
-
-const decisionTimeFormatter = new Intl.DateTimeFormat('en-SG', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-  timeZone: 'Asia/Singapore',
-})
 
 function getStageStatus(
   request: Pick<PassRequest, 'status' | 'approvalHistory'>,
@@ -19,7 +15,13 @@ function getStageStatus(
 ) {
   const decision = request.approvalHistory?.[stage]
   if (decision) {
-    return { label: decision.outcome, color: decision.outcome === 'Approved' ? 'green' : 'red' }
+    return {
+      label: approvalStatusLabel(decision.outcome),
+      color:
+        decision.outcome === 'Approved'
+          ? verificationColors.confirmed
+          : verificationColors.exception,
+    }
   }
   if (stage === 'HR' && request.approvalHistory?.['Department Head']?.outcome === 'Rejected') {
     return { label: 'Skipped', color: 'default' }
@@ -28,12 +30,15 @@ function getStageStatus(
     return { label: 'Decision details unavailable', color: 'default' }
   }
   if (stage === 'Department Head' && request.status === 'Pending HR') {
-    return { label: 'Approved', color: 'green' }
+    return { label: approvalStatusLabel('Approved'), color: verificationColors.confirmed }
   }
   if (stage === 'HR' && request.status === 'Pending Department Head') {
-    return { label: 'Waiting for Department Head', color: 'default' }
+    return {
+      label: approvalStatusLabel('Pending Department Head'),
+      color: verificationColors.pending,
+    }
   }
-  return { label: 'Pending review', color: 'gold' }
+  return { label: approvalStatusLabel(request.status), color: verificationColors.pending }
 }
 
 export function ApprovalHistory({
@@ -70,7 +75,7 @@ export function ApprovalHistory({
                       {decision.reviewer.employeeId} · {decision.reviewer.department}
                     </p>
                     <time className="block text-xs text-slate-600" dateTime={decision.decidedAt}>
-                      {decisionTimeFormatter.format(new Date(decision.decidedAt))} (SGT)
+                      {formatRecordDateTime(decision.decidedAt)}
                     </time>
                     {decision.reason && (
                       <p className="text-sm wrap-anywhere text-slate-700">{decision.reason}</p>

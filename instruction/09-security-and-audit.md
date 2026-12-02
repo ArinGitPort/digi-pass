@@ -149,6 +149,7 @@ Relevant audit events may include:
 - Request submission.
 - Department approval.
 - HR approval.
+- Security clearance, return recording, and pass completion where applicable.
 - Request rejection.
 - Authorized cancellation.
 - Permission changes.
@@ -170,3 +171,12 @@ Protect audit records against unauthorized modification and deletion.
 Do not expose unrestricted audit log access.
 
 Confirm retention requirements with the organization.
+
+### ALCOA+ data integrity
+
+The organization follows ALCOA+. Records must be attributable, legible, contemporaneous, original, accurate, complete, consistent, enduring, and available. Use the organization’s approved quality procedures for production record handling. [MHRA GxP data integrity guidance](https://www.gov.uk/government/publications/guidance-on-gxp-data-integrity)
+
+- Attribute each production approval, return entry, and Security completion to its authenticated actor. Keep the actual event time distinct from the server-generated recording time, including when events are entered later.
+- Preserve the original record and its history. Record authorized corrections with the actor, timestamp, reason, and previous and corrected values.
+- Keep records readable and available to authorized users throughout the approved retention period. Follow the [UI Wording and Consistency guide](14-ui-wording-and-consistency.md) for consistent display.
+- The frontend preview illustrates these workflows with sample records and demo identities. Authenticated attribution and durable audit records belong to the production system.

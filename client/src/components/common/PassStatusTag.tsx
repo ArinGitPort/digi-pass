@@ -1,18 +1,16 @@
 import { Tag } from 'antd'
 import { statusTagClasses } from '../../styles/uiClasses'
-import type { PassStatus } from '../../types/pass'
+import type { PassRequest } from '../../types/pass'
+import { getPassStatusDisplay } from '../../utils/pass-display'
 
-const statusColors: Record<PassStatus, string> = {
-  'Pending Department Head': 'gold',
-  'Pending HR': 'blue',
-  Approved: 'green',
-  Rejected: 'red',
-}
-
-export function PassStatusTag({ status }: { status: PassStatus }) {
+export function PassStatusTag({ request }: { request: PassRequest }) {
+  const { primary, approvalLabel } = getPassStatusDisplay(request, request.status)
   return (
-    <Tag color={statusColors[status]} className={statusTagClasses}>
-      {status}
-    </Tag>
+    <span className="inline-flex flex-wrap gap-1">
+      <Tag color={primary.color} className={statusTagClasses}>
+        {primary.text}
+      </Tag>
+      {approvalLabel && <Tag className={statusTagClasses}>{approvalLabel}</Tag>}
+    </span>
   )
 }
